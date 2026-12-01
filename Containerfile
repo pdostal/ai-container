@@ -19,7 +19,7 @@ RUN ln -s Xvnc /usr/bin/Xtigervnc
 RUN zypper -n install --allow-downgrade --allow-arch-change --allow-vendor-change \
     git-core git-lfs git-filter-repo gh glab gitea-tea forgejo-cli gitleaks \
     jq yq bat less cnf cnf-bash ripgrep unzip expect bc ipcalc socat sudo zsh \
-    openssh-clients hostname iputils nmap mtr btop sqlite knot knot-utils \
+    openssh-clients iputils nmap mtr btop sqlite3 knot knot-utils \
     python314-uv ShellCheck
 # Layer 3: library packages (Perl and PHP modules, Perl distri dependencies).
 RUN zypper -n install --allow-downgrade --allow-arch-change --allow-vendor-change \
