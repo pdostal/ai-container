@@ -44,7 +44,6 @@ build-image:
   tags: [podman]
   variables:
     BUILDAH_ISOLATION: chroot
-    IMAGE: $CI_REGISTRY_IMAGE:latest
     CONTAINERS_STORAGE_CONF: $CI_PROJECT_DIR/.buildah/storage.conf
   cache:
     key: buildah-vfs
@@ -63,8 +62,8 @@ build-image:
   script:
     # Scheduled runs (weekly) refresh the base image, pushes reuse the cache.
     - if [ "$CI_PIPELINE_SOURCE" = schedule ]; then pull=always; else pull=missing; fi
-    - buildah build --pull="$pull" --layers -f Containerfile --build-arg CODER_UID=1000 --build-arg CODER_GID=1000 -t "$IMAGE" .
-    - buildah push --retry 3 "$IMAGE"
+    - buildah build --pull="$pull" --layers -f Containerfile --build-arg CODER_UID=1000 --build-arg CODER_GID=1000 -t "$CI_REGISTRY_IMAGE:latest" .
+    - buildah push --retry 3 "$CI_REGISTRY_IMAGE:latest"
   after_script:
     # Drop containers, keep images: the images *are* the layer cache.
     - buildah rm --all || true
