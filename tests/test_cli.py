@@ -446,7 +446,7 @@ def test_long_unknown_option_forwarded_without_dash_dash(
     assert result.exit_code == 0, result.output
     (argv,) = captured_run
     assert argv[-1] == "--resume"
-    assert "/home/coder/.local/bin/claude" in argv
+    assert "/usr/local/bin/claude" in argv
 
 
 def test_own_flag_recognized_regardless_of_position_relative_to_unknown_ones(
@@ -483,7 +483,7 @@ def test_default_entrypoint_is_opencode(
 @pytest.mark.parametrize(
     ("flag", "entrypoint"),
     [
-        ("--claude", "/home/coder/.local/bin/claude"),
+        ("--claude", "/usr/local/bin/claude"),
         ("--opencode", "/usr/local/bin/opencode-launch"),
         ("--codex", "/usr/bin/codex"),
         ("--copilot", "/usr/local/bin/copilot"),
@@ -507,7 +507,7 @@ def test_assistant_flag_switches_entrypoint(
     ("name", "entrypoint"),
     [
         ("opencode", "/usr/local/bin/opencode-launch"),
-        ("claude", "/home/coder/.local/bin/claude"),
+        ("claude", "/usr/local/bin/claude"),
         ("codex", "/usr/bin/codex"),
         ("copilot", "/usr/local/bin/copilot"),
         ("pi", "/usr/bin/pi"),
@@ -550,7 +550,7 @@ def test_double_dash_after_assistant_subcommand_still_forwards_literal(
 ) -> None:
     runner.invoke(cli_mod.app, ["--runtime", "podman", "claude", "--", "--debug"])
     (argv,) = captured_run
-    assert "/home/coder/.local/bin/claude" in argv
+    assert "/usr/local/bin/claude" in argv
     assert argv[-1] == "--debug"
 
 
@@ -600,7 +600,7 @@ def test_explicit_assistant_flag_wins_over_subcommand_name(
 ) -> None:
     runner.invoke(cli_mod.app, ["--runtime", "podman", "--claude", "pi"])
     (argv,) = captured_run
-    assert "/home/coder/.local/bin/claude" in argv
+    assert "/usr/local/bin/claude" in argv
     assert argv[-1] == "pi"
 
 
@@ -620,7 +620,7 @@ def test_explicit_entrypoint_wins_over_claude(
     runner.invoke(cli_mod.app, ["--runtime", "podman", "--claude", "--entrypoint", "/bin/bash"])
     (argv,) = captured_run
     assert "/bin/bash" in argv
-    assert "/home/coder/.local/bin/claude" not in argv
+    assert "/usr/local/bin/claude" not in argv
 
 
 def test_init_creates_and_mounts_host_assistant_state(
@@ -1361,7 +1361,7 @@ def test_explicit_flag_beats_config_default_agent(
     _write_config(isolated_home, 'default_agent = "pi"\n')
     runner.invoke(cli_mod.app, ["--runtime", "podman", "--claude"])
     (argv,) = captured_run
-    assert "/home/coder/.local/bin/claude" in argv
+    assert "/usr/local/bin/claude" in argv
     assert "/usr/bin/pi" not in argv
 
 

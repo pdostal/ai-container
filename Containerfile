@@ -3,7 +3,7 @@ ARG CODER_UID=1000
 ARG CODER_GID=1000
 # Native install scripts npm 12 is allowed to run. Pi installs packages as the
 # coder user, so this list is applied to both root and coder below.
-ARG NPM_ALLOW_SCRIPTS=protobufjs,core-js,@opencode/cli,msgpackr-extract,node-pty,@ast-grep/cli,tree-sitter-bash,pi-memory
+ARG NPM_ALLOW_SCRIPTS=protobufjs,core-js,@opencode/cli,msgpackr-extract,node-pty,@ast-grep/cli,tree-sitter-bash,pi-memory,@anthropic-ai/claude-code
 # Layer 1: the bulky desktop stack open-terminal's virtual desktop needs. Rarely
 # changes, so keep it first, and skip recommends to avoid pulling a display manager.
 RUN zypper -n ref && echo -en "\n\n\n" && zypper -n install --no-recommends \
@@ -66,9 +66,9 @@ RUN zypper -n ar --no-gpgcheck --refresh --priority 90 https://download.opensuse
 RUN zypper ar --no-gpgcheck --refresh --priority 95 http://download.suse.de/ibs/QA:/Maintenance/openSUSE_Tumbleweed/QA:Maintenance.repo && echo -en "\n\n\n" && zypper -n in ca-certificates-suse osc-plugin-qam ruprogress-mcp ruoqa-mcp || true
 #RUN zypper ar --no-gpgcheck --refresh --priority 95 https://download.opensuse.org/repositories/home:/mgrossu/openSUSE_Tumbleweed/home:mgrossu.repo && echo -en "\n\n\n" && zypper -n in swift-lang || true
 RUN npm config set fund false \
-    && npm config set allow-scripts="${NPM_ALLOW_SCRIPTS}" --location=user && npm install -g npm@latest \
-    && npm install -g markdownlint-cli openrtk @opencode/cli pyright typescript @github/copilot @playwright/mcp \
-    && test -x /usr/local/bin/opencode 
+    && npm config set allow-scripts="${NPM_ALLOW_SCRIPTS}" --location=global && npm install -g npm@latest \
+    && npm install -g --prefix /usr/local --include=optional markdownlint-cli openrtk @opencode/cli pyright typescript @github/copilot @playwright/mcp @anthropic-ai/claude-code \
+    && test -x /usr/local/bin/opencode && claude --version
 # AWS CLI v2 (the Tumbleweed aws-cli package is v1; SSO login happens on the host).
 RUN cd "$(mktemp -d)" \
     && curl -fsSLO "https://awscli.amazonaws.com/awscli-exe-linux-$(uname -m).zip" \
@@ -84,6 +84,12 @@ RUN uv venv --python 3.13 /opt/open-terminal \
     && VIRTUAL_ENV=/opt/open-terminal uv pip install --no-cache open-terminal \
     && ln -sf /opt/open-terminal/bin/open-terminal /usr/local/bin/open-terminal \
     && open-terminal --version
+# Build-time tools go under /usr/local: /home/coder can be a bind mount at
+# runtime (open-terminal), which hides everything installed into the image home.
+RUN UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin \
+        uv tool install graphifyy \
+    && UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin \
+        uv tool install git+https://github.com/NVIDIA/skillspector.git@v2.12.0
 # Reuse an existing group when CODER_GID already exists in the base image.
 RUN if getent group "${CODER_GID}" >/dev/null; then \
       group_name="$(getent group "${CODER_GID}" | cut -d: -f1)"; \
@@ -136,12 +142,8 @@ ENV NODE_COMPILE_CACHE=/home/coder/.cache/tmp/node-compile-cache
 # from a shell rc file either -- pi is started by podman-init, not by a shell.
 ENV POWERLINE_NERD_FONTS=1
 ENV SHELL=/usr/bin/zsh
+# The image is the source of truth for the system-wide Claude Code install.
+ENV DISABLE_AUTOUPDATER=1
 # glycin's bwrap sandbox cannot mount devpts in this container; pixbuf loads fail without it.
 ENV GLYCIN_DISABLE_SANDBOX=i-know-the-risks
 EXPOSE 8000
-# Pi runs npm installs as coder under ~/.pi/agent/npm; give that user the same
-# allowlist so native modules such as node-pty compile instead of being skipped.
-RUN npm config set allow-scripts="${NPM_ALLOW_SCRIPTS}" --location=user
-RUN curl -fsSL https://claude.ai/install.sh | bash
-RUN uv tool install graphifyy
-RUN uv tool install git+https://github.com/NVIDIA/skillspector.git@v2.12.0
