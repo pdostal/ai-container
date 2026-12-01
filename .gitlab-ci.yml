@@ -18,7 +18,7 @@ test:
   before_script:
     - pip install --quiet uv
     - apt-get update -qq
-    - apt-get install -y -qq --no-install-recommends shellcheck
+    - apt-get install -y -qq --no-install-recommends git shellcheck
   script:
     - uv sync --all-extras
     - uv run ruff check .
@@ -44,7 +44,6 @@ build-image:
   tags: [podman]
   variables:
     BUILDAH_ISOLATION: chroot
-    PULL_POLICY: missing # the weekly schedule overrides this with "always"
     IMAGE: $CI_REGISTRY_IMAGE:latest
     CONTAINERS_STORAGE_CONF: $CI_PROJECT_DIR/.buildah/storage.conf
   cache:
@@ -62,7 +61,9 @@ build-image:
     - printf '[storage]\ndriver = "vfs"\nrunroot = "%s/.buildah/runroot"\ngraphroot = "%s/.buildah/root"\n' "$CI_PROJECT_DIR" "$CI_PROJECT_DIR" > "$CONTAINERS_STORAGE_CONF"
     - buildah login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
-    - buildah build --pull="$PULL_POLICY" --layers -f Containerfile --build-arg CODER_UID=1000 --build-arg CODER_GID=1000 -t "$IMAGE" .
+    # Scheduled runs (weekly) refresh the base image, pushes reuse the cache.
+    - if [ "$CI_PIPELINE_SOURCE" = schedule ]; then pull=always; else pull=missing; fi
+    - buildah build --pull="$pull" --layers -f Containerfile --build-arg CODER_UID=1000 --build-arg CODER_GID=1000 -t "$IMAGE" .
     - buildah push --retry 3 "$IMAGE"
   after_script:
     # Drop containers, keep images: the images *are* the layer cache.
