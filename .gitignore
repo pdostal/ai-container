@@ -13,3 +13,7 @@ build/
 .coverage
 .coverage.*
 htmlcov/
+
+# CI caches
+.uv-cache/
+.buildah/

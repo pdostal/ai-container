@@ -1,0 +1,69 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages: [test, build]
+
+test:
+  stage: test
+  image: python:3.12-slim
+  variables:
+    UV_CACHE_DIR: $CI_PROJECT_DIR/.uv-cache
+  cache:
+    key:
+      files: [uv.lock]
+    paths: [.uv-cache]
+  before_script:
+    - pip install --quiet uv
+    - apt-get update -qq
+    - apt-get install -y -qq --no-install-recommends shellcheck
+  script:
+    - uv sync --all-extras
+    - uv run ruff check .
+    - uv run ruff format --check .
+    - bash -n init.sh && shellcheck init.sh
+    - uv run mypy
+    - uv run pytest
+    - uv run python scripts/check_hardcoded_config.py
+
+gitleaks:
+  stage: test
+  image:
+    name: zricethezav/gitleaks:latest
+    entrypoint: [""]
+  variables:
+    GIT_DEPTH: 0 # full history, same reason as fetch-depth: 0 on GitHub
+  script:
+    - gitleaks git --redact -v .
+
+build-image:
+  stage: build
+  image: quay.io/buildah/stable:latest
+  tags: [podman]
+  variables:
+    BUILDAH_ISOLATION: chroot
+    PULL_POLICY: missing # the weekly schedule overrides this with "always"
+    IMAGE: $CI_REGISTRY_IMAGE:latest
+    CONTAINERS_STORAGE_CONF: $CI_PROJECT_DIR/.buildah/storage.conf
+  cache:
+    key: buildah-vfs
+    paths: [.buildah/root]
+  timeout: 3h
+  needs: [test, gitleaks]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  before_script:
+    # Keep buildah's storage inside the project dir so GitLab CI can cache it.
+    # runroot stays out: it only holds locks, and stale locks break reuse.
+    - mkdir -p "$CI_PROJECT_DIR/.buildah/root" "$CI_PROJECT_DIR/.buildah/runroot"
+    - printf '[storage]\ndriver = "vfs"\nrunroot = "%s/.buildah/runroot"\ngraphroot = "%s/.buildah/root"\n' "$CI_PROJECT_DIR" "$CI_PROJECT_DIR" > "$CONTAINERS_STORAGE_CONF"
+    - buildah login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  script:
+    - buildah build --pull="$PULL_POLICY" --layers -f Containerfile --build-arg CODER_UID=1000 --build-arg CODER_GID=1000 -t "$IMAGE" .
+    - buildah push --retry 3 "$IMAGE"
+  after_script:
+    # Drop containers, keep images: the images *are* the layer cache.
+    - buildah rm --all || true

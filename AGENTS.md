@@ -25,7 +25,7 @@ uv run pytest                 # full test suite, with coverage report
 uv run pytest tests/test_cli.py -k server  # run a subset
 ```
 
-CI (`.github/workflows/ci.yml`) runs `ruff check`, `ruff format --check`, `mypy`, `pytest`, `scripts/check_hardcoded_config.py`, and a `gitleaks` scan on every push/PR. Keep all of these green before considering work done.
+CI (`.gitlab-ci.yml`, on git.sh.cvut.cz) runs `ruff check`, `ruff format --check`, `shellcheck init.sh`, `mypy`, `pytest`, `scripts/check_hardcoded_config.py`, and a `gitleaks` scan on every MR and on `master`. On `master` it also builds the guest image and pushes it as `:latest` to the project registry. Keep all of these green before considering work done.
 
 Git hooks are config-driven (`.githooks.config`, Git ≥2.55's `hook.<name>.*`); see the "Development" section of `README.md` for the one-time opt-in command. If they're enabled locally, `git commit`/`git push` run the same checks as CI.
 

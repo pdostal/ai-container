@@ -60,6 +60,16 @@ required on the host.
 
 ## Build the container image
 
+A prebuilt image is published as `:latest` by CI on every push to `master`.
+It is built with the default `CODER_UID`/`CODER_GID` of `1000:1000`:
+
+```bash
+podman pull git.sh.cvut.cz:5005/pdostal/ai-container:latest
+podman tag git.sh.cvut.cz:5005/pdostal/ai-container:latest ai
+```
+
+To build it locally instead:
+
 ```bash
 podman build --pull=always --build-arg CODER_UID="$(id -u)" \
   --build-arg CODER_GID="$(id -g)" -t ai -f Containerfile .
