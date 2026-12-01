@@ -38,7 +38,10 @@ RUN zypper -n install --allow-downgrade --allow-arch-change --allow-vendor-chang
     php8-intl php8-ldap php8-mbstring php8-mysql php8-openssl php8-pcntl php8-pdo php8-pgsql php8-phar \
     php8-posix php8-redis php8-smbclient php8-sqlite php8-tokenizer php8-xmlreader php8-xmlwriter php8-zip php8-zlib
 # Layer 4: language toolchains and dev tooling, the layer most likely to grow.
-RUN zypper -n install --allow-downgrade --allow-arch-change --allow-vendor-change \
+# New base images ship busybox-diffutils, which conflicts with the real diffutils
+# that make and friends pull in.
+RUN rpm -q busybox-diffutils >/dev/null 2>&1 && zypper -n rm busybox-diffutils; \
+    zypper -n install --allow-downgrade --allow-arch-change --allow-vendor-change \
     python3 python313 python313-gitlint python314 python314-pip python314-pipx python314-flake8 \
     python314-ruff python314-yamllint \
     perl ruby php8 php-composer2 azure-cli \
