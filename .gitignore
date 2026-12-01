@@ -16,4 +16,3 @@ htmlcov/
 
 # CI caches
 .uv-cache/
-.buildah/
