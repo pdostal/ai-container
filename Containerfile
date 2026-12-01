@@ -4,36 +4,55 @@ ARG CODER_GID=1000
 # Native install scripts npm 12 is allowed to run. Pi installs packages as the
 # coder user, so this list is applied to both root and coder below.
 ARG NPM_ALLOW_SCRIPTS=protobufjs,core-js,@opencode/cli,msgpackr-extract,node-pty,@ast-grep/cli,tree-sitter-bash,pi-memory
-RUN zypper -n ref && echo -en "\n\n\n" && zypper -n install --allow-downgrade --allow-arch-change --allow-vendor-change \
-    git-core git-lfs git-filter-repo spec-cleaner rpmlint osc tilth bugwarden sqlite \
-    python314 python314-pip python314-pipx python314-uv perl perl-Perl-Tidy python314-flake8 python314-yamllint kubernetes-client \
-    golangci-lint python313-gitlint azure-cli perl-Mojolicious perl-Test-Exception jq yq \
-    perl-Test-Fatal perl-Test-MockModule perl-Test-MockObject perl-Test-Warnings expect go1.27 cargo rust unzip ripgrep npm26 \
-    clang-tools make gcc-c++ python3 ruby taplo php8 os-autoinst-distri-opensuse-deps nodejs26 bat knot knot-utils chromium \
-    php8-ctype php8-curl php8-dom php8-fileinfo php8-gd skillspector skillspector-mcp os-autoinst-devel python314-ruff iputils \
-    php8-mbstring php8-openssl php8-pdo php8-posix php8-zip php8-zlib ShellCheck forgejo-cli kustomize gitleaks gh glab gitea-tea \
-    php8-bz2 php8-iconv php8-imagick php8-intl php8-pcntl php8-redis less cnf cnf-bash openssh-clients hostname openQA-client \
-    php8-xmlreader php8-xmlwriter php8-sqlite php8-tokenizer php8-phar perl-Mojo-SQLite perl-Minion-Backend-SQLite skillspector \
-    php-composer2 php8-smbclient php8-ldap php8-mysql php8-pgsql rtk openai-codex pi-coding-agent \
-    pi-coding-agent-examples socat skillspector-mcp opentofu openqa-mon bc ipcalc ImageMagick \
-    perl-SQL-SplitStatement os-autoinst obs-service-verify_file obs-service-update_changelog obs-service-tar_scm obs-service-tar \
-    obs-service-source_validator obs-service-set_version obs-service-recompress obs-service-obs_scm-common obs-service-obs_scm \
-    obs-service-go_modules obs-service-format_spec_file obs-service-download_files obs-service-cargo obs-service-extract_file \
-    obs-service-download_assets obs-service-download_url obs-service-kiwi_label_helper obs-service-kiwi_metainfo_helper \
-    obs-service-node_modules obs-service-compose_kiwi_description obs-service-docker_label_helper obs-service-update_changelog \
-    obs-service-post_build_checks_containers helm \
-    postgresql-server perl-App-cpanminus \
-    perl-DBIx-Class perl-DBIx-Class-DeploymentHandler perl-DBIx-Class-DynamicDefault \
-    perl-DBIx-Class-OptimisticLocking perl-DBIx-Class-Schema-Config \
-    perl-DBD-Pg perl-DateTime-Format-Pg perl-Mojo-Pg perl-Minion perl-SQL-Translator \
-    perl-Mojolicious-Plugin-AssetPack perl-Mojolicious-Plugin-OAuth2 \
-    perl-CSS-Minifier-XS perl-JavaScript-Minifier-XS perl-CSS-Sass \
-    perl-Mojo-RabbitMQ-Client perl-Net-OpenID-Consumer perl-CommonMark perl-CryptX \
-    perl-BSD-Resource perl-File-Copy-Recursive perl-Pod-POM perl-Sort-Versions \
-    perl-Time-modules perl-aliased perl-MCP perl-Devel-Cover-Report-Codecovbash \
-    perl-Selenium-Remote-Driver chromedriver perl-TAP-Harness-JUnit perl-Pod-Markdown \
-    perl-Test-Output perl-TAP-Harness-JUnit perl-Pod-Markdown perl-App-cpanminus \
-    perl-Devel-Cover-Report-Codecovbash
+# Layer 1: the bulky desktop stack open-terminal's virtual desktop needs. Rarely
+# changes, so keep it first, and skip recommends to avoid pulling a display manager.
+RUN zypper -n ref && echo -en "\n\n\n" && zypper -n install --no-recommends \
+    --allow-downgrade --allow-arch-change --allow-vendor-change \
+    chromium ImageMagick ffmpeg \
+    xorg-x11-Xvnc dbus-1-daemon xauth xdotool scrot xclip xrandr pulseaudio pulseaudio-utils \
+    xfce4-session xfwm4 xfce4-panel xfdesktop xfce4-settings xfce4-terminal \
+    xfce4-appfinder xfce4-pulseaudio-plugin thunar \
+    dejavu-fonts google-noto-sans-fonts google-noto-sans-cjk-fonts google-noto-coloremoji-fonts
+# open-terminal launches the Debian binary name; Tumbleweed ships the same binary as Xvnc.
+RUN ln -s Xvnc /usr/bin/Xtigervnc
+# Layer 2: base utilities.
+RUN zypper -n install --allow-downgrade --allow-arch-change --allow-vendor-change \
+    git-core git-lfs git-filter-repo gh glab gitea-tea forgejo-cli gitleaks \
+    jq yq bat less cnf cnf-bash ripgrep unzip expect bc ipcalc socat sudo zsh \
+    openssh-clients hostname iputils nmap mtr btop sqlite knot knot-utils \
+    python314-uv ShellCheck
+# Layer 3: library packages (Perl and PHP modules, Perl distri dependencies).
+RUN zypper -n install --allow-downgrade --allow-arch-change --allow-vendor-change \
+    postgresql-server os-autoinst-distri-opensuse-deps \
+    perl-App-cpanminus perl-BSD-Resource perl-CSS-Minifier-XS perl-CSS-Sass perl-CommonMark perl-CryptX \
+    perl-DBD-Pg perl-DBIx-Class perl-DBIx-Class-DeploymentHandler perl-DBIx-Class-DynamicDefault \
+    perl-DBIx-Class-OptimisticLocking perl-DBIx-Class-Schema-Config perl-DateTime-Format-Pg \
+    perl-Devel-Cover-Report-Codecovbash perl-File-Copy-Recursive perl-JavaScript-Minifier-XS perl-MCP \
+    perl-Minion perl-Minion-Backend-SQLite perl-Mojo-Pg perl-Mojo-RabbitMQ-Client perl-Mojo-SQLite \
+    perl-Mojolicious perl-Mojolicious-Plugin-AssetPack perl-Mojolicious-Plugin-OAuth2 \
+    perl-Net-OpenID-Consumer perl-Perl-Tidy perl-Pod-Markdown perl-Pod-POM perl-SQL-SplitStatement \
+    perl-SQL-Translator perl-Selenium-Remote-Driver perl-Sort-Versions perl-TAP-Harness-JUnit \
+    perl-Test-Exception perl-Test-Fatal perl-Test-MockModule perl-Test-MockObject perl-Test-Output \
+    perl-Test-Warnings perl-Time-modules perl-aliased \
+    php8-bz2 php8-ctype php8-curl php8-dom php8-fileinfo php8-gd php8-iconv php8-imagick \
+    php8-intl php8-ldap php8-mbstring php8-mysql php8-openssl php8-pcntl php8-pdo php8-pgsql php8-phar \
+    php8-posix php8-redis php8-smbclient php8-sqlite php8-tokenizer php8-xmlreader php8-xmlwriter php8-zip php8-zlib
+# Layer 4: language toolchains and dev tooling, the layer most likely to grow.
+RUN zypper -n install --allow-downgrade --allow-arch-change --allow-vendor-change \
+    python3 python313 python313-gitlint python314 python314-pip python314-pipx python314-flake8 \
+    python314-ruff python314-yamllint \
+    perl ruby php8 php-composer2 azure-cli \
+    go1.27 cargo rust gcc-c++ make clang-tools golangci-lint taplo nodejs26 npm26 \
+    osc rpmlint spec-cleaner os-autoinst os-autoinst-devel openQA-client openqa-mon chromedriver tilth \
+    obs-service-cargo obs-service-compose_kiwi_description obs-service-docker_label_helper \
+    obs-service-download_assets obs-service-download_files obs-service-download_url \
+    obs-service-extract_file obs-service-format_spec_file obs-service-go_modules \
+    obs-service-kiwi_label_helper obs-service-kiwi_metainfo_helper obs-service-node_modules \
+    obs-service-obs_scm obs-service-obs_scm-common obs-service-post_build_checks_containers \
+    obs-service-recompress obs-service-set_version obs-service-source_validator obs-service-tar \
+    obs-service-tar_scm obs-service-update_changelog obs-service-verify_file \
+    kubernetes-client helm kustomize opentofu bugwarden rtk openai-codex pi-coding-agent \
+    pi-coding-agent-examples skillspector skillspector-mcp
 # The October 2026 TLS fixes (NSS 3.131.1 roots, compromised eMudhra CA dropped)
 # start at nodejs26 26.12.1, and Tumbleweed still ships 26.12.0, which makes
 # Plannotator warn on every pi start. Take the devel repo's 26.13.1: npm26 pins
@@ -56,6 +75,12 @@ RUN cd "$(mktemp -d)" \
 # SUSE bedrock toolkit, pinned to the version the QE SLE guide verified.
 RUN curl -fsSL https://raw.githubusercontent.com/SUSE/bedrock-toolkit/main/install.sh | VERSION=v1.3.0 INSTALL_DIR=/usr/local/bin sh -s -- bedrock \
     && bedrock --version
+# open-terminal (Open WebUI's remote machine API) in its own venv; the system
+# Python stays clean, and the desktop/browser tabs use the packages from layer 1.
+RUN uv venv --python 3.13 /opt/open-terminal \
+    && VIRTUAL_ENV=/opt/open-terminal uv pip install --no-cache open-terminal \
+    && ln -sf /opt/open-terminal/bin/open-terminal /usr/local/bin/open-terminal \
+    && open-terminal --version
 # Reuse an existing group when CODER_GID already exists in the base image.
 RUN if getent group "${CODER_GID}" >/dev/null; then \
       group_name="$(getent group "${CODER_GID}" | cut -d: -f1)"; \
@@ -64,6 +89,9 @@ RUN if getent group "${CODER_GID}" >/dev/null; then \
       group_name=coder; \
     fi; \
     useradd -u "${CODER_UID}" -g "${group_name}" -m -d /home/coder coder
+RUN usermod -s /usr/bin/zsh coder
+# open-terminal's privileged paths (multi-user workspaces, package installs).
+RUN echo "coder ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/coder && chmod 440 /etc/sudoers.d/coder
 RUN printf '#!/bin/sh\nexit 0\n' > /usr/local/bin/xdg-open && chmod +x /usr/local/bin/xdg-open
 RUN mkdir -p /etc/ssh/ssh_config.d
 COPY 99-ai-container.conf /etc/ssh/ssh_config.d/99-ai-container.conf
@@ -104,6 +132,10 @@ ENV NODE_COMPILE_CACHE=/home/coder/.cache/tmp/node-compile-cache
 # and here TERM=xterm-256color with no TERM_PROGRAM never matches. It cannot come
 # from a shell rc file either -- pi is started by podman-init, not by a shell.
 ENV POWERLINE_NERD_FONTS=1
+ENV SHELL=/usr/bin/zsh
+# glycin's bwrap sandbox cannot mount devpts in this container; pixbuf loads fail without it.
+ENV GLYCIN_DISABLE_SANDBOX=i-know-the-risks
+EXPOSE 8000
 # Pi runs npm installs as coder under ~/.pi/agent/npm; give that user the same
 # allowlist so native modules such as node-pty compile instead of being skipped.
 RUN npm config set allow-scripts="${NPM_ALLOW_SCRIPTS}" --location=user

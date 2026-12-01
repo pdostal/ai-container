@@ -25,6 +25,7 @@ CLI that drives Podman, Docker, or Apple's `container` tool.
   - [Terminal integration](#terminal-integration)
   - [Print-mode pi](#print-mode-pi)
   - [Custom entrypoint](#custom-entrypoint)
+  - [Open Terminal (Open WebUI)](#open-terminal-open-webui)
 - [Configuration file](#configuration-file)
 - [What the launcher does](#what-the-launcher-does)
 - [Network configuration](#network-configuration)
@@ -686,6 +687,30 @@ precedence over a shortcut, and assistant shortcuts are mutually exclusive.
 subcommands. A forwarded token after `--` stays literal, so `ai-container --
 pi` sends the word `pi` to the default entrypoint instead of launching pi.
 
+### Open Terminal (Open WebUI)
+
+The image bundles [open-terminal](https://github.com/open-webui/open-terminal),
+so Open WebUI can use it as a remote machine. Run the API instead of an
+assistant entrypoint:
+
+```bash
+podman run -d --name ai-container-terminal --init -p 8000:8000 \
+  -v ai-container-home:/home/coder \
+  -e OPEN_TERMINAL_API_KEY=choose-a-secret \
+  git.sh.cvut.cz:5005/pdostal/ai-container:latest open-terminal run
+```
+
+Add the URL and key in Open WebUI under **Settings → Admin → Integrations →
+Open Terminal**. The volume mounts at `/home/coder` rather than upstream's
+`/home/user`, and the bundled OpenCode, Claude Code, Codex, Copilot and pi
+binaries are discovered automatically as coding agents. The XFCE desktop,
+Chromium tabs and terminal sessions are included.
+
+Skip upstream's `OPEN_TERMINAL_PACKAGES`, `OPEN_TERMINAL_PIP_PACKAGES` and
+`OPEN_TERMINAL_NPM_PACKAGES`: those are handled by its Debian entrypoint script,
+which this image does not use. Add Tumbleweed packages to the
+[Containerfile](#build-the-container-image) instead.
+
 ## Configuration file
 
 For per-host defaults that shouldn't need to be typed on every invocation
@@ -872,6 +897,7 @@ client config at `host.container.internal:<port>`.
 - **Linters**: shellcheck, markdownlint-cli
 - **Node.js**: npm, npx
 - **Browser automation**: headless Chromium, Playwright MCP (`playwright-mcp`, disabled by default in the OpenCode config)
+- **Open Terminal**: open-terminal server with XFCE over TigerVNC, Chromium tabs, and the assistants below as ACP agents
 - **Security**: gpg2, openssh-clients, gitleaks, SkillSpector
 - **Utilities**: bat, less, cnf, command-not-found
 - **OBS/OSC**: osc, obs-service-*, osc-plugin-qam
