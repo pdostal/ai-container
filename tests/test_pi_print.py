@@ -91,10 +91,12 @@ def test_explicit_extension_flags_disable_the_trimming(
 def test_an_existing_mode_flag_is_not_duplicated(
     isolated_home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    extensions = tmp_path / "list"
+    extensions.write_text("")
     argv = _run(
         monkeypatch,
         bin_dir=_fake_pi(tmp_path),
-        extensions=tmp_path / "absent-list",
+        extensions=extensions,
         args=["--json", "hi"],
     )
 
