@@ -59,12 +59,24 @@ def test_ensure_available_ok_when_present(fake_engine_path) -> None:  # type: ig
     engine.ensure_available(Engine.PODMAN)
 
 
-@pytest.mark.parametrize(
-    ("selected", "expected_image"),
-    [(Engine.PODMAN, "localhost/ai"), (Engine.CONTAINER, "ai"), (Engine.DOCKER, "ai")],
-)
-def test_image_name(selected: Engine, expected_image: str) -> None:
-    assert engine.image_name(selected) == expected_image
+def test_pull_if_missing_skips_present_image(fp, reporter) -> None:  # type: ignore[no-untyped-def]
+    fp.register(["podman", "image", "inspect", "img"], returncode=0)
+    engine.pull_if_missing(Engine.PODMAN, "img", reporter=reporter)
+    assert ["podman", "pull", "img"] not in fp.calls
+
+
+def test_pull_if_missing_pulls_absent_image(fp, reporter) -> None:  # type: ignore[no-untyped-def]
+    fp.register(["podman", "image", "inspect", "img"], returncode=1)
+    fp.register(["podman", "pull", "img"], returncode=0)
+    engine.pull_if_missing(Engine.PODMAN, "img", reporter=reporter)
+    assert ["podman", "pull", "img"] in fp.calls
+
+
+def test_pull_if_missing_raises_on_failed_pull(fp, reporter) -> None:  # type: ignore[no-untyped-def]
+    fp.register(["podman", "image", "inspect", "img"], returncode=1)
+    fp.register(["podman", "pull", "img"], returncode=1)
+    with pytest.raises(engine.ImagePullError, match="img"):
+        engine.pull_if_missing(Engine.PODMAN, "img", reporter=reporter)
 
 
 def test_identity_args_podman() -> None:

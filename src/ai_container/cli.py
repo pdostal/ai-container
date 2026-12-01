@@ -298,6 +298,21 @@ def main(
             show_default=False,
         ),
     ] = None,
+    image_override: Annotated[
+        str | None,
+        typer.Option(
+            "--image",
+            help=f"Container image to run. Default: {defaults.DEFAULT_IMAGE}.",
+            show_default=False,
+        ),
+    ] = None,
+    pull: Annotated[
+        bool | None,
+        typer.Option(
+            "--pull/--no-pull",
+            help="Pull the image before running if it is not present locally.",
+        ),
+    ] = None,
     tool_args: Annotated[
         list[str] | None,
         typer.Argument(
@@ -635,7 +650,13 @@ def main(
             reporter.step(f"Running: {shlex.join(exec_argv)}")
         raise typer.Exit(run(exec_argv, terminal_title=terminal_title))
 
-    image = engine_ops.image_name(selected_engine)
+    image = image_override or launcher_config.image
+    if pull if pull is not None else launcher_config.pull:
+        try:
+            engine_ops.pull_if_missing(selected_engine, image, reporter=reporter)
+        except engine_ops.ImagePullError as exc:
+            reporter.fail(str(exc))
+            raise typer.Exit(1) from exc
     selinux_status = selinux.detect(host_platform=host_platform, reporter=reporter)
     # docker gets label=disable (see identity_args); its --mount has no z option.
     selinux_enabled = selinux_status.enabled and selected_engine is not Engine.DOCKER

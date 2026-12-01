@@ -65,21 +65,22 @@ It is built with the default `CODER_UID`/`CODER_GID` of `1000:1000`:
 
 ```bash
 podman pull git.sh.cvut.cz:5005/pdostal/ai-container:latest
-podman tag git.sh.cvut.cz:5005/pdostal/ai-container:latest ai
 ```
 
 To build it locally instead:
 
 ```bash
 podman build --pull=always --build-arg CODER_UID="$(id -u)" \
-  --build-arg CODER_GID="$(id -g)" -t ai -f Containerfile .
+  --build-arg CODER_GID="$(id -g)" \
+  -t git.sh.cvut.cz:5005/pdostal/ai-container:latest -f Containerfile .
 ```
 
-With Docker (the image tag `ai` is what the launcher runs):
+With Docker:
 
 ```bash
 docker build --pull --build-arg CODER_UID="$(id -u)" \
-  --build-arg CODER_GID="$(id -g)" -t ai -f Containerfile .
+  --build-arg CODER_GID="$(id -g)" \
+  -t git.sh.cvut.cz:5005/pdostal/ai-container:latest -f Containerfile .
 ```
 
 For rootless Docker the build-args don't matter (see
@@ -87,8 +88,14 @@ For rootless Docker the build-args don't matter (see
 
 ```bash
 container build --pull --build-arg CODER_UID="$(id -u)" \
-  --build-arg CODER_GID="$(id -g)" -t ai -f Containerfile .
+  --build-arg CODER_GID="$(id -g)" \
+  -t git.sh.cvut.cz:5005/pdostal/ai-container:latest -f Containerfile .
 ```
+
+The launcher runs that tag by default; use `--image TAG` (or `image = "TAG"`
+in the [config file](#configuration-file)) to run a different build, e.g. one
+made from a `Containerfile.local`. The image must be present locally; `--pull`
+(or `pull = true`) fetches it before the run.
 
 The image creates a `coder` user with UID/GID `1000:1000` by default. Pass
 `CODER_UID` and `CODER_GID` when your host UID/GID differ, or when running
@@ -688,6 +695,8 @@ elsewhere). A fully commented template lives in
 [`ai-container.toml.example`](ai-container.toml.example):
 
 ```toml
+image = "localhost/ai:local"
+pull = true
 default_agent = "pi"
 add_hosts = ["openqa-ai.qam.suse.cz:169.254.1.2"]
 extra_network_args = ["--network=pasta:-i,dummy0,-a,172.29.0.2,-n,24,-g,172.29.0.1", "--dns=1.1.1.1"]
@@ -706,6 +715,11 @@ dirs = ["/home/user/repos/app", "/home/user/repos/shared"]
 name = "backend"
 dirs = ["/home/user/repos/api"]
 ```
+
+`image` is the container image to run; the default is
+`git.sh.cvut.cz:5005/pdostal/ai-container:latest`. `--image TAG` overrides it.
+`pull` (default `false`, or `--pull` / `--no-pull`) pulls the image when it is
+not present locally.
 
 `default_agent` selects the assistant launched when no assistant shortcut,
 subcommand or `--entrypoint` is given. Valid values are `opencode`, `claude`,

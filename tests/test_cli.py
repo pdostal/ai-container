@@ -1097,7 +1097,7 @@ def test_debug_flag_prepends_opencode_debug_args(
 ) -> None:
     runner.invoke(cli_mod.app, ["--runtime", "podman", "--debug", "--", "--resume"])
     (argv,) = captured_run
-    tail = argv[argv.index("localhost/ai") + 1 :]
+    tail = argv[argv.index(defaults.DEFAULT_IMAGE) + 1 :]
     assert tail == ["--print-logs", "--log-level", "DEBUG", "--resume"]
     assert "--log-level=debug" not in argv  # --debug alone doesn't turn on engine debug output
 
@@ -1113,7 +1113,7 @@ def test_debug_runtime_flag_adds_engine_debug_output_only(
         result.output.split()
     )
     assert argv[1] == "--log-level=debug"
-    tail = argv[argv.index("localhost/ai") + 1 :]
+    tail = argv[argv.index(defaults.DEFAULT_IMAGE) + 1 :]
     assert tail == ["--resume"]  # opencode's own debug args are NOT added
 
 
@@ -1125,7 +1125,7 @@ def test_debug_and_debug_runtime_are_independent_and_combinable(
     )
     (argv,) = captured_run
     assert argv[1] == "--log-level=debug"
-    tail = argv[argv.index("localhost/ai") + 1 :]
+    tail = argv[argv.index(defaults.DEFAULT_IMAGE) + 1 :]
     assert tail == ["--print-logs", "--log-level", "DEBUG", "--resume"]
 
 
@@ -1272,7 +1272,7 @@ def test_debug_does_not_prepend_opencode_flags_for_other_entrypoints(
         ["--runtime", "podman", "--debug", "--entrypoint", "/bin/bash", "--", "-lc", "echo hi"],
     )
     (argv,) = captured_run
-    tail = argv[argv.index("localhost/ai") + 1 :]
+    tail = argv[argv.index(defaults.DEFAULT_IMAGE) + 1 :]
     assert tail == ["-lc", "echo hi"]
 
 
@@ -1363,6 +1363,88 @@ def test_explicit_flag_beats_config_default_agent(
     (argv,) = captured_run
     assert "/home/coder/.local/bin/claude" in argv
     assert "/usr/bin/pi" not in argv
+
+
+def test_image_from_config_file(
+    isolated_home: Path, workdir: Path, fake_engine_path: Path, captured_run: list[list[str]]
+) -> None:
+    _write_config(isolated_home, 'image = "localhost/ai:local"\n')
+    runner.invoke(cli_mod.app, ["--runtime", "podman"])
+    (argv,) = captured_run
+    assert "localhost/ai:local" in argv
+    assert defaults.DEFAULT_IMAGE not in argv
+
+
+def test_image_flag_beats_config(
+    isolated_home: Path, workdir: Path, fake_engine_path: Path, captured_run: list[list[str]]
+) -> None:
+    _write_config(isolated_home, 'image = "localhost/ai:local"\n')
+    runner.invoke(cli_mod.app, ["--runtime", "podman", "--image", "example.com/ai:ci"])
+    (argv,) = captured_run
+    assert "example.com/ai:ci" in argv
+    assert "localhost/ai:local" not in argv
+
+
+def test_no_pull_by_default(
+    isolated_home: Path,
+    workdir: Path,
+    fake_engine_path: Path,
+    captured_run: list[list[str]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    pulled: list[str] = []
+    monkeypatch.setattr(
+        engine_ops, "pull_if_missing", lambda _engine, image, *, reporter: pulled.append(image)
+    )
+    runner.invoke(cli_mod.app, ["--runtime", "podman"])
+    assert pulled == []
+
+
+def test_pull_flag_pulls_image(
+    isolated_home: Path,
+    workdir: Path,
+    fake_engine_path: Path,
+    captured_run: list[list[str]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    pulled: list[str] = []
+    monkeypatch.setattr(
+        engine_ops, "pull_if_missing", lambda _engine, image, *, reporter: pulled.append(image)
+    )
+    runner.invoke(cli_mod.app, ["--runtime", "podman", "--pull"])
+    assert pulled == [defaults.DEFAULT_IMAGE]
+
+
+def test_pull_from_config_file(
+    isolated_home: Path,
+    workdir: Path,
+    fake_engine_path: Path,
+    captured_run: list[list[str]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    pulled: list[str] = []
+    monkeypatch.setattr(
+        engine_ops, "pull_if_missing", lambda _engine, image, *, reporter: pulled.append(image)
+    )
+    _write_config(isolated_home, "pull = true\n")
+    runner.invoke(cli_mod.app, ["--runtime", "podman"])
+    assert pulled == [defaults.DEFAULT_IMAGE]
+
+
+def test_no_pull_flag_beats_config(
+    isolated_home: Path,
+    workdir: Path,
+    fake_engine_path: Path,
+    captured_run: list[list[str]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    pulled: list[str] = []
+    monkeypatch.setattr(
+        engine_ops, "pull_if_missing", lambda _engine, image, *, reporter: pulled.append(image)
+    )
+    _write_config(isolated_home, "pull = true\n")
+    runner.invoke(cli_mod.app, ["--runtime", "podman", "--no-pull"])
+    assert pulled == []
 
 
 def test_subcommand_beats_config_default_agent(

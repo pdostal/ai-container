@@ -31,6 +31,10 @@ class UnknownEngineError(Exception):
     """Raised when --runtime/$AI_CONTAINER_RUNTIME names an unsupported engine."""
 
 
+class ImagePullError(Exception):
+    """Raised when --pull could not fetch the image."""
+
+
 def resolve_engine(*, explicit: str | None, env_runtime: str | None, host_platform: str) -> Engine:
     """Pick an engine: explicit choice wins, then $AI_CONTAINER_RUNTIME, then
     autodetection (podman first everywhere, then Apple's ``container`` on
@@ -73,8 +77,16 @@ def ensure_available(engine: Engine) -> None:
         raise EngineNotFoundError(engine.value)
 
 
-def image_name(engine: Engine) -> str:
-    return "localhost/ai" if engine is Engine.PODMAN else "ai"
+def pull_if_missing(engine: Engine, image: str, *, reporter: Reporter) -> None:
+    """Pull ``image`` unless the engine already has it locally."""
+    inspect = subprocess.run(
+        [engine.value, "image", "inspect", image], capture_output=True, check=False
+    )
+    if inspect.returncode == 0:
+        return
+    reporter.step(f"Pulling image: {image}")
+    if subprocess.run([engine.value, "pull", image], check=False).returncode:
+        raise ImagePullError(f"Failed to pull image: {image}")
 
 
 def identity_args(engine: Engine, *, docker_rootless: bool = False) -> list[str]:

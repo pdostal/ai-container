@@ -7,6 +7,14 @@
 # given. One of: opencode, claude, codex, copilot, pi. Default: "opencode".
 # default_agent = "pi"
 
+# Container image to run. Default: the CI-published
+# "git.sh.cvut.cz:5005/pdostal/ai-container:latest". Flag: --image.
+# image = "localhost/ai:local"
+
+# Pull the image when it is not present locally. Default: false.
+# Flag: --pull / --no-pull.
+# pull = true
+
 # Forward the host SSH agent into the container. Default: true.
 # Flag: --ssh-agent / --no-ssh-agent.
 # ssh_agent = false

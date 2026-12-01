@@ -7,6 +7,8 @@ from pathlib import Path
 
 from .models import MountAccess, MountEntry
 
+DEFAULT_IMAGE = "git.sh.cvut.cz:5005/pdostal/ai-container:latest"
+
 ASSISTANT_ENTRYPOINTS = {
     "opencode": "/usr/local/bin/opencode",
     "claude": "/home/coder/.local/bin/claude",

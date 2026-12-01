@@ -9,10 +9,10 @@ See [`AGENTS.md`](AGENTS.md) for the full project overview, build/test/lint comm
 The `Containerfile` builds the *guest* AI Coding Assistants container image (independent of the Python launcher in `src/ai_container/`):
 
 ```bash
-podman build -t ai -f Containerfile .
+podman build -t git.sh.cvut.cz:5005/pdostal/ai-container:latest -f Containerfile .
 ```
 
-Also buildable with Apple's `container` tool on macOS (`container build -t ai -f Containerfile .`).
+Also buildable with Apple's `container` tool on macOS (`container build -t git.sh.cvut.cz:5005/pdostal/ai-container:latest -f Containerfile .`).
 
 ## Code quality
 

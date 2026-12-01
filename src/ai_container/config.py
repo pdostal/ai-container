@@ -30,6 +30,8 @@ class Workspace:
 @dataclass(frozen=True, slots=True)
 class LauncherConfig:
     default_agent: str = "opencode"
+    image: str = defaults.DEFAULT_IMAGE
+    pull: bool = False
     add_hosts: tuple[str, ...] = ()
     extra_network_args: tuple[str, ...] = ()
     extra_envs: tuple[str, ...] = ()
@@ -131,6 +133,14 @@ def load_config(path: Path) -> LauncherConfig:
 
     export_vars = _parse_export_vars(path, data)
 
+    image = data.get("image", defaults.DEFAULT_IMAGE)
+    if not isinstance(image, str) or not image.strip():
+        raise ConfigError(f"{path}: 'image' must be a non-empty string")
+
+    pull = data.get("pull", False)
+    if not isinstance(pull, bool):
+        raise ConfigError(f"{path}: 'pull' must be a boolean")
+
     ssh_agent = data.get("ssh_agent", True)
     if not isinstance(ssh_agent, bool):
         raise ConfigError(f"{path}: 'ssh_agent' must be a boolean")
@@ -146,6 +156,8 @@ def load_config(path: Path) -> LauncherConfig:
 
     return LauncherConfig(
         default_agent=default_agent,
+        image=image,
+        pull=pull,
         add_hosts=_str_list(path, data, "add_hosts"),
         extra_network_args=_str_list(path, data, "extra_network_args"),
         extra_envs=extra_envs,

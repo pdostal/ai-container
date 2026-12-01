@@ -48,6 +48,50 @@ def test_load_config_reads_default_agent(tmp_path: Path) -> None:
     assert config.load_config(path).default_agent == "pi"
 
 
+def test_load_config_image_defaults_to_builtin(tmp_path: Path) -> None:
+    assert (
+        config.load_config(tmp_path / "missing.toml").image
+        == "git.sh.cvut.cz:5005/pdostal/ai-container:latest"
+    )
+
+
+def test_load_config_reads_image(tmp_path: Path) -> None:
+    path = tmp_path / "ai-container.toml"
+    path.write_text('image = "localhost/ai:local"\n')
+    assert config.load_config(path).image == "localhost/ai:local"
+
+
+def test_load_config_rejects_blank_image(tmp_path: Path) -> None:
+    path = tmp_path / "ai-container.toml"
+    path.write_text('image = " "\n')
+    with pytest.raises(config.ConfigError, match="image"):
+        config.load_config(path)
+
+
+def test_load_config_rejects_non_string_image(tmp_path: Path) -> None:
+    path = tmp_path / "ai-container.toml"
+    path.write_text("image = 1\n")
+    with pytest.raises(config.ConfigError, match="image"):
+        config.load_config(path)
+
+
+def test_load_config_pull_defaults_to_false(tmp_path: Path) -> None:
+    assert config.load_config(tmp_path / "missing.toml").pull is False
+
+
+def test_load_config_reads_pull(tmp_path: Path) -> None:
+    path = tmp_path / "ai-container.toml"
+    path.write_text("pull = true\n")
+    assert config.load_config(path).pull is True
+
+
+def test_load_config_rejects_non_bool_pull(tmp_path: Path) -> None:
+    path = tmp_path / "ai-container.toml"
+    path.write_text('pull = "yes"\n')
+    with pytest.raises(config.ConfigError, match="pull"):
+        config.load_config(path)
+
+
 def test_load_config_rejects_unknown_default_agent(tmp_path: Path) -> None:
     path = tmp_path / "ai-container.toml"
     path.write_text('default_agent = "nope"\n')
