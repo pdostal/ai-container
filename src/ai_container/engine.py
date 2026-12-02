@@ -171,6 +171,24 @@ def find_all_running(engine: Engine, cwd: Path) -> list[str]:
     return _ps_names(engine, ["--filter", f"label={WORKDIR_LABEL}={cwd}"])
 
 
+def container_shell(engine: Engine, name: str) -> str | None:
+    """The running container's ``SHELL``, when it sets one."""
+    if engine is Engine.CONTAINER:
+        return None
+    result = subprocess.run(
+        [engine.value, "inspect", "--format", "{{json .Config.Env}}", name],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode:
+        return None
+    for item in _json_list(result.stdout):
+        if item.startswith("SHELL=") and len(item) > len("SHELL="):
+            return item.removeprefix("SHELL=")
+    return None
+
+
 def published_port(engine: Engine, name: str, port: int) -> int:
     result = subprocess.run(
         [engine.value, "port", name, f"{port}/tcp"], capture_output=True, text=True, check=False

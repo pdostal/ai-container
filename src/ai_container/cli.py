@@ -639,10 +639,17 @@ def main(
         raise typer.Exit(1) from exc
     if shell and (running := engine_ops.find_running(selected_engine, cwd)):
         reporter.ok(f"Attaching to running {selected_engine.value} container: {running}")
+        command = engine_ops.container_shell(selected_engine, running) or resolved_entrypoint
+        if terminal_title:
+            terminal_title = terminal.title_for(
+                workspace=active_workspace.name if active_workspace else None,
+                cwd=cwd,
+                entrypoint=command,
+            )
         exec_argv = build_exec_argv(
             engine=selected_engine,
             name=running,
-            command=resolved_entrypoint,
+            command=command,
             tool_args=tool_args,
             tty_args=engine_ops.tty_args(selected_engine) if interactive else ["-i"],
         )

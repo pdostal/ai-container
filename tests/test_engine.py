@@ -293,6 +293,22 @@ def test_list_running_shows_pi_server_port(fp: FakeProcess) -> None:
     assert [(i.name, i.port, i.password) for i in infos] == [("ai-p", 4996, None)]
 
 
+def test_container_shell_reads_shell_env(fp: FakeProcess) -> None:
+    fp.register(
+        ["podman", "inspect", "--format", "{{json .Config.Env}}", "ai-abc"],
+        stdout='["HOME=/home/coder","SHELL=/usr/bin/zsh"]\n',
+    )
+    assert engine.container_shell(Engine.PODMAN, "ai-abc") == "/usr/bin/zsh"
+
+
+def test_container_shell_absent_is_none(fp: FakeProcess) -> None:
+    fp.register(
+        ["podman", "inspect", "--format", "{{json .Config.Env}}", "ai-abc"],
+        stdout='["HOME=/home/coder"]\n',
+    )
+    assert engine.container_shell(Engine.PODMAN, "ai-abc") is None
+
+
 def test_list_running_empty(fp: FakeProcess) -> None:
     fp.register(_list_ps(), stdout="")
     assert engine.list_running(Engine.PODMAN) == []

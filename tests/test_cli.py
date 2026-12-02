@@ -1790,6 +1790,20 @@ def test_shell_execs_into_running_container(
     assert captured_run == [["podman", "exec", "-i", "ai-abc", "/bin/bash"]]
 
 
+def test_shell_execs_into_running_container_with_its_shell(
+    isolated_home: Path,
+    workdir: Path,
+    fake_engine_path: Path,
+    captured_run: list[list[str]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(engine_ops, "find_running", lambda *a: "ai-abc")
+    monkeypatch.setattr(engine_ops, "container_shell", lambda *a: "/usr/bin/zsh")
+    result = runner.invoke(cli_mod.app, ["--runtime", "podman", "--shell"])
+    assert result.exit_code == 0, result.output
+    assert captured_run == [["podman", "exec", "-i", "ai-abc", "/usr/bin/zsh"]]
+
+
 def test_shell_subcommand_starts_new_container(
     isolated_home: Path,
     workdir: Path,
