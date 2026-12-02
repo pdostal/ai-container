@@ -50,8 +50,7 @@ def test_load_config_reads_default_agent(tmp_path: Path) -> None:
 
 def test_load_config_image_defaults_to_builtin(tmp_path: Path) -> None:
     assert (
-        config.load_config(tmp_path / "missing.toml").image
-        == "git.sh.cvut.cz:5005/pdostal/ai-container:latest"
+        config.load_config(tmp_path / "missing.toml").image == "ghcr.io/pdostal/ai-container:latest"
     )
 
 

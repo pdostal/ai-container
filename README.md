@@ -61,11 +61,12 @@ required on the host.
 
 ## Build the container image
 
-A prebuilt image is published as `:latest` by CI on every push to `master`.
+A prebuilt image is published as `:latest` by GitHub Actions to GHCR on every
+push to `master`.
 It is built with the default `CODER_UID`/`CODER_GID` of `1000:1000`:
 
 ```bash
-podman pull git.sh.cvut.cz:5005/pdostal/ai-container:latest
+podman pull ghcr.io/pdostal/ai-container:latest
 ```
 
 To build it locally instead:
@@ -73,7 +74,7 @@ To build it locally instead:
 ```bash
 podman build --pull=always --build-arg CODER_UID="$(id -u)" \
   --build-arg CODER_GID="$(id -g)" \
-  -t git.sh.cvut.cz:5005/pdostal/ai-container:latest -f Containerfile .
+  -t ghcr.io/pdostal/ai-container:latest -f Containerfile .
 ```
 
 With Docker:
@@ -81,7 +82,7 @@ With Docker:
 ```bash
 docker build --pull --build-arg CODER_UID="$(id -u)" \
   --build-arg CODER_GID="$(id -g)" \
-  -t git.sh.cvut.cz:5005/pdostal/ai-container:latest -f Containerfile .
+  -t ghcr.io/pdostal/ai-container:latest -f Containerfile .
 ```
 
 For rootless Docker the build-args don't matter (see
@@ -90,7 +91,7 @@ For rootless Docker the build-args don't matter (see
 ```bash
 container build --pull --build-arg CODER_UID="$(id -u)" \
   --build-arg CODER_GID="$(id -g)" \
-  -t git.sh.cvut.cz:5005/pdostal/ai-container:latest -f Containerfile .
+  -t ghcr.io/pdostal/ai-container:latest -f Containerfile .
 ```
 
 The launcher runs that tag by default; use `--image TAG` (or `image = "TAG"`
@@ -701,7 +702,7 @@ assistant entrypoint:
 podman run -d --name ai-container-terminal --init -p 8000:8000 \
   -v ai-container-home:/home/coder \
   -e OPEN_TERMINAL_API_KEY=choose-a-secret \
-  git.sh.cvut.cz:5005/pdostal/ai-container:latest open-terminal run
+  ghcr.io/pdostal/ai-container:latest open-terminal run
 ```
 
 Add the URL and key in Open WebUI under **Settings → Admin → Integrations →
@@ -762,7 +763,7 @@ dirs = ["/home/user/repos/api"]
 ```
 
 `image` is the container image to run; the default is
-`git.sh.cvut.cz:5005/pdostal/ai-container:latest`. `--image TAG` overrides it.
+`ghcr.io/pdostal/ai-container:latest`. `--image TAG` overrides it.
 `pull` (default `false`, or `--pull` / `--no-pull`) pulls the image when it is
 not present locally.
 
