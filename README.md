@@ -920,7 +920,7 @@ client config at `host.container.internal:<port>`.
 - **Open Terminal**: open-terminal server with XFCE over TigerVNC, Chromium tabs, and the assistants below as ACP agents
 - **Security**: gpg2, openssh-clients, gitleaks, SkillSpector
 - **Utilities**: bat, less, cnf, command-not-found
-- **OBS/OSC**: osc, obs-service-*, osc-plugin-qam
+- **OBS/OSC**: osc, obs-service-*, osc-plugin-qam, rpmlint, spec-cleaner, rpmcrab (+ bash/zsh completions)
 - **AI Coding Assistants**: Claude Code, OpenCode, Codex, GitHub Copilot CLI, pi (plus `pi-print` for one-shot runs)
 
 ## Agent Skills
