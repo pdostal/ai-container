@@ -45,7 +45,7 @@ RUN rpm -q busybox-diffutils >/dev/null 2>&1 && zypper -n rm busybox-diffutils; 
     python3 python313 python313-gitlint python314 python314-pip python314-pipx python314-flake8 \
     python314-ruff python314-yamllint \
     perl ruby php8 php-composer2 azure-cli \
-    go1.27 cargo rust gcc-c++ make clang-tools golangci-lint taplo nodejs26 npm26 \
+    go1.27 hugo cargo rust gcc-c++ make clang-tools golangci-lint taplo nodejs26 npm26 \
     osc rpmlint spec-cleaner os-autoinst os-autoinst-devel openQA-client openqa-mon chromedriver tilth \
     obs-service-cargo obs-service-compose_kiwi_description obs-service-docker_label_helper \
     obs-service-download_assets obs-service-download_files obs-service-download_url \
