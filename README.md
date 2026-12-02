@@ -786,8 +786,9 @@ replaces the default `--network=pasta` on podman.
 `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` and
 `OPENROUTER_API_KEY`. Those four are forwarded by name (value-less `-e NAME`,
 so the secret stays out of the process list) when set on the host, unless
-disabled. `NAME` forwards the host value when set; `NAME=value` sets a literal, with
-`${HOST_VAR}` expanded from the host environment (no shell evaluation; the
+disabled. `NAME` forwards the host value when set; `NAME=value` sets a
+literal, with `${HOST_VAR}` expanded from the host environment (no shell
+evaluation; the
 entry is skipped if a referenced variable is unset or empty). Entries combine
 with repeatable `--extra-env` flags; a flag entry with the same `NAME` replaces
 the config one. `env` was renamed to `extra_envs`; the old key is an error.
@@ -916,12 +917,16 @@ client config at `host.container.internal:<port>`.
 - **Perl**: perl, perltidy
 - **Linters**: shellcheck, markdownlint-cli
 - **Node.js**: npm, npx
-- **Browser automation**: headless Chromium, Playwright MCP (`playwright-mcp`, disabled by default in the OpenCode config)
-- **Open Terminal**: open-terminal server with XFCE over TigerVNC, Chromium tabs, and the assistants below as ACP agents
+- **Browser automation**: headless Chromium, Playwright MCP (`playwright-mcp`,
+  disabled by default in the OpenCode config)
+- **Open Terminal**: open-terminal server with XFCE over TigerVNC, Chromium
+  tabs, and the assistants below as ACP agents
 - **Security**: gpg2, openssh-clients, gitleaks, SkillSpector
 - **Utilities**: bat, less, cnf, command-not-found
-- **OBS/OSC**: osc, obs-service-*, osc-plugin-qam, rpmlint, spec-cleaner, rpmcrab (+ bash/zsh completions)
-- **AI Coding Assistants**: Claude Code, OpenCode, Codex, GitHub Copilot CLI, pi (plus `pi-print` for one-shot runs)
+- **OBS/OSC**: osc, obs-service-*, osc-plugin-qam, rpmlint, spec-cleaner,
+  rpmcrab (+ bash/zsh completions)
+- **AI Coding Assistants**: Claude Code, OpenCode, Codex, GitHub Copilot CLI,
+  pi (plus `pi-print` for one-shot runs)
 
 ## Agent Skills
 
