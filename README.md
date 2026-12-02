@@ -145,6 +145,8 @@ entrypoint automatically, no `--` needed:
 
 ```bash
 ai-container
+# mount and start in another directory
+ai-container --workdir ~/src/project
 # initialize persistent skills and configuration
 ai-container init
 ai-container --claude
@@ -200,12 +202,13 @@ The launcher automatically:
 - Optionally runs the container inside a KVM microVM instead of plain
   namespaces, via crun's `krun` OCI runtime. Enable with `--microvm` (podman
   only; needs the `crun-krun` package and `/dev/kvm` access).
-- Mounts the current directory at the same absolute path inside the container,
-  so `pwd` matches on both sides. If it's under your host `$HOME`, it's remapped
-  onto `/home/coder` instead (e.g. host `~/external/ai-container` → container
-  `/home/coder/external/ai-container`), so `~`-relative paths line up too.
-  Refuses to run if the current directory is your entire `$HOME`.
-- Detects if the current directory is a git worktree and automatically
+- Mounts the current directory (override with `--workdir DIRECTORY`) at the same
+  absolute path inside the container, so `pwd` matches on both sides. If it's
+  under your host `$HOME`, it's remapped onto `/home/coder` instead (e.g. host
+  `~/external/ai-container` → container `/home/coder/external/ai-container`), so
+  `~`-relative paths line up too. Refuses to run if the workdir is your entire
+  `$HOME`.
+- Detects if the workdir is a git worktree and automatically
   rw-mounts the parent checkout (the repo containing the real `.git` directory)
   at the equivalent container path. Disable with `--no-worktree-mount`.
 - Uses `/home/coder` as the container home.

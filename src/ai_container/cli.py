@@ -208,6 +208,14 @@ def main(
             show_default=False,
         ),
     ] = None,
+    workdir_option: Annotated[
+        Path | None,
+        typer.Option(
+            "--workdir",
+            help="Project directory to mount and start in (default: current directory).",
+            show_default=False,
+        ),
+    ] = None,
     extra_mount: Annotated[
         list[str] | None,
         typer.Option(
@@ -328,6 +336,8 @@ def main(
 
         ai-container
 
+        ai-container --workdir ~/src/project
+
         ai-container init
 
         ai-container server --server-port 5000
@@ -407,6 +417,12 @@ def main(
             shell = True
 
     try:
+        try:
+            cwd = workdir_option.expanduser().resolve() if workdir_option else Path.cwd()
+        except (FileNotFoundError, OSError) as exc:
+            raise CliError("Workdir is gone; refusing to bind-mount it.") from exc
+        if not cwd.is_dir():
+            raise CliError(f"Not a directory: {cwd}")
         for argument in tool_args:
             if argument.split("=", 1)[0] in {
                 "--web",
@@ -494,10 +510,6 @@ def main(
         extra_network_args = list(
             dict.fromkeys([*launcher_config.extra_network_args, *(network_arg or [])])
         )
-        try:
-            cwd = Path.cwd()
-        except (FileNotFoundError, OSError) as exc:
-            raise CliError("Current directory is gone; refusing to bind-mount workdir.") from exc
         target_workdir = paths.resolve_target_workdir(
             cwd, host_home=host_home, container_home=CONTAINER_HOME
         )
@@ -522,7 +534,7 @@ def main(
         reporter.fail(f"Selected runtime '{exc}' not found on $PATH")
         raise typer.Exit(1) from exc
     except paths.HomeDirectoryWorkdirError as exc:
-        reporter.fail(f"Refusing to run: current directory is your entire $HOME ({exc})")
+        reporter.fail(f"Refusing to run: workdir is your entire $HOME ({exc})")
         reporter.detail("Run this from a project subdirectory instead.")
         raise typer.Exit(1) from exc
     except config.ConfigError as exc:

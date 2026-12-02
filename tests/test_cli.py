@@ -112,6 +112,30 @@ def test_happy_path_builds_expected_argv(
     assert "HOME=/home/coder" in argv
 
 
+def test_workdir_flag_mounts_that_directory(
+    isolated_home: Path, workdir: Path, fake_engine_path: Path, captured_run: list[list[str]]
+) -> None:
+    target = isolated_home / "src" / "project"
+    target.mkdir(parents=True)
+    result = runner.invoke(cli_mod.app, ["--runtime", "podman", "--workdir", str(target)])
+    assert result.exit_code == 0, result.output
+    (argv,) = captured_run
+    assert f"--mount=type=bind,source={target},target=/home/coder/src/project" in argv
+    assert argv[argv.index("-w") + 1] == "/home/coder/src/project"
+    assert f"{engine_ops.WORKDIR_LABEL}={target}" in argv
+    assert f"source={workdir}" not in " ".join(argv)
+
+
+def test_workdir_flag_rejects_missing_directory(
+    isolated_home: Path, workdir: Path, fake_engine_path: Path
+) -> None:
+    missing = workdir / "missing"
+    result = runner.invoke(cli_mod.app, ["--runtime", "podman", "--workdir", str(missing)])
+    assert result.exit_code == 1
+    assert "Not a directory:" in result.output
+    assert "missing" in result.output
+
+
 def test_microvm_adds_krun_runtime_and_passt_annotation(
     isolated_home: Path, workdir: Path, fake_engine_path: Path, captured_run: list[list[str]]
 ) -> None:
