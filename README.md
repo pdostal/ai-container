@@ -707,9 +707,25 @@ Open Terminal**. The volume mounts at `/home/coder` rather than upstream's
 binaries are discovered automatically as coding agents. The XFCE desktop,
 Chromium tabs and terminal sessions are included.
 
-Skip upstream's `OPEN_TERMINAL_PACKAGES`, `OPEN_TERMINAL_PIP_PACKAGES` and
-`OPEN_TERMINAL_NPM_PACKAGES`: those are handled by its Debian entrypoint script,
-which this image does not use. Add Tumbleweed packages to the
+The API listens on `http://localhost:8000` and serves interactive docs at
+`/docs`. Without `OPEN_TERMINAL_API_KEY` it generates a key and prints it at
+startup (`podman logs ai-container-terminal`). The key grants command execution
+and file access, so treat it like an SSH login. Upstream's `open-terminal run`
+flags (`--host`, `--port`, `--api-key`, ...) work unchanged.
+
+The bundled assistants are discovered as coding agents, each through its native
+interface, and become selectable in a compatible Open WebUI as
+`<agent>/<model>`. Sign them in as `coder` first, e.g. with
+`podman exec -it ai-container-terminal zsh`. Restrict discovery with
+`OPEN_TERMINAL_AGENTS=claude-code,codex`, disable it with
+`OPEN_TERMINAL_ENABLE_AGENTS=false`, or point at another binary with
+`OPEN_TERMINAL_<AGENT>_COMMAND`; restart the container after changing these.
+
+The `/home/coder` volume keeps workspaces and assistant credentials. Packages
+installed at runtime don't survive the container, and upstream's
+`OPEN_TERMINAL_PACKAGES`, `OPEN_TERMINAL_PIP_PACKAGES` and
+`OPEN_TERMINAL_NPM_PACKAGES` don't work here because they rely on its Debian
+entrypoint script; add Tumbleweed packages to the
 [Containerfile](#build-the-container-image) instead.
 
 ## Configuration file
