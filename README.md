@@ -924,8 +924,9 @@ client config at `host.container.internal:<port>`.
   tabs, and the assistants below as ACP agents
 - **Security**: gpg2, openssh-clients, gitleaks, SkillSpector
 - **Utilities**: bat, less, cnf, command-not-found
-- **OBS/OSC**: osc, obs-service-*, osc-plugin-qam, rpmlint, spec-cleaner,
-  rpmcrab (+ bash/zsh completions)
+- **OBS/OSC**: osc, obs-service-*, osc-plugin-qam, spec-cleaner, rpmcrab,
+  rpmdevtools, geectl (+ bash/zsh completions), rpmlint via
+  rpmcrab-rpmlint-compat
 - **AI Coding Assistants**: Claude Code, OpenCode, Codex, GitHub Copilot CLI,
   pi (plus `pi-print` for one-shot runs)
 
