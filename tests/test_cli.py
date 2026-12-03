@@ -230,6 +230,39 @@ def test_microvm_rejected_on_container_engine(
     assert "--microvm is only supported with the podman engine" in result.output
 
 
+def test_nested_podman_adds_fuse_device(
+    isolated_home: Path,
+    workdir: Path,
+    fake_engine_path: Path,
+    captured_run: list[list[str]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(cli_mod, "_has_fuse_device", lambda: True)
+    result = runner.invoke(cli_mod.app, ["--runtime", "podman", "--nested-podman"])
+    assert result.exit_code == 0, result.output
+    (argv,) = captured_run
+    assert argv[argv.index("--device") + 1] == "/dev/fuse"
+
+
+def test_nested_podman_needs_fuse_on_the_host(
+    isolated_home: Path, workdir: Path, fake_engine_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(cli_mod, "_has_fuse_device", lambda: False)
+    result = runner.invoke(cli_mod.app, ["--runtime", "podman", "--nested-podman"])
+    assert result.exit_code == 1
+    assert "--nested-podman needs /dev/fuse on the host" in result.output
+
+
+def test_nested_podman_rejected_on_docker_engine(
+    isolated_home: Path, workdir: Path, fake_engine_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _stub_rootless(monkeypatch, False)
+    monkeypatch.setattr(cli_mod, "_has_fuse_device", lambda: True)
+    result = runner.invoke(cli_mod.app, ["--runtime", "docker", "--nested-podman"])
+    assert result.exit_code == 1
+    assert "--nested-podman is only supported with the podman engine" in result.output
+
+
 def test_add_host_flag_adds_flag_on_podman(
     isolated_home: Path, workdir: Path, fake_engine_path: Path, captured_run: list[list[str]]
 ) -> None:

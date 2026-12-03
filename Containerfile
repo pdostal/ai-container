@@ -50,6 +50,7 @@ RUN rpm -q busybox-diffutils >/dev/null 2>&1 && zypper -n rm busybox-diffutils; 
     go1.27 hugo cargo rust gcc-c++ make clang-tools golangci-lint taplo nodejs26 npm26 \
     osc spec-cleaner rpmcrab rpmcrab-bash-completion rpmcrab-zsh-completion \
     rpmcrab-rpmlint-compat rpmdevtools geectl geectl-bash-completion geectl-zsh-completion \
+    podman python313-podman-compose \
     os-autoinst os-autoinst-devel openQA-client openqa-mon chromedriver tilth \
     obs-service-cargo obs-service-compose_kiwi_description obs-service-docker_label_helper \
     obs-service-download_assets obs-service-download_files obs-service-download_url \
@@ -103,6 +104,10 @@ RUN if getent group "${CODER_GID}" >/dev/null; then \
     fi; \
     useradd -u "${CODER_UID}" -g "${group_name}" -m -d /home/coder coder
 RUN usermod -s /usr/bin/zsh coder
+# Nested rootless podman wants a writable runtime dir; host uid maps to CODER_UID.
+RUN mkdir -p "/run/user/${CODER_UID}" && chown coder:coder "/run/user/${CODER_UID}" \
+    && chmod 700 "/run/user/${CODER_UID}"
+ENV XDG_RUNTIME_DIR=/run/user/${CODER_UID}
 # open-terminal's privileged paths (multi-user workspaces, package installs).
 RUN echo "coder ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/coder && chmod 440 /etc/sudoers.d/coder
 RUN printf '#!/bin/sh\nexit 0\n' > /usr/local/bin/xdg-open && chmod +x /usr/local/bin/xdg-open

@@ -297,6 +297,14 @@ def main(
             "(needs the crun-krun package and /dev/kvm). Podman only.",
         ),
     ] = False,
+    nested_podman: Annotated[
+        bool,
+        typer.Option(
+            "--nested-podman",
+            help="Pass /dev/fuse so podman can run inside the container "
+            "(needs a host /dev/fuse and the image's fuse-overlayfs). Podman only.",
+        ),
+    ] = False,
     runtime: Annotated[
         str | None,
         typer.Option(
@@ -488,6 +496,10 @@ def main(
                 "(Apple's container tool already runs each container in its own VM; "
                 "docker has no krun runtime)."
             )
+        if nested_podman and selected_engine is not Engine.PODMAN:
+            raise CliError("--nested-podman is only supported with the podman engine.")
+        if nested_podman and not _has_fuse_device():
+            raise CliError("--nested-podman needs /dev/fuse on the host.")
         disabled_mounts = tuple(
             dict.fromkeys(
                 [
@@ -861,6 +873,8 @@ def main(
     for extra in extra_network_args:
         reporter.debug_ok(f"Adding network arg: {extra}")
     args.extend(engine_ops.network_args(selected_engine, extra_network_args))
+    if nested_podman:
+        args.extend(["--device", "/dev/fuse"])
     args.extend(engine_ops.oci_runtime_args(selected_engine, microvm=microvm))
 
     engine_debug_args: list[str] = []
@@ -1006,6 +1020,11 @@ def _safe_command(argv: list[str]) -> str:
             for arg in argv
         ]
     )
+
+
+def _has_fuse_device() -> bool:
+    """Whether the host exposes /dev/fuse, which nested rootless podman needs."""
+    return Path("/dev/fuse").exists()
 
 
 def _resolve_entrypoint(

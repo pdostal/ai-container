@@ -623,6 +623,22 @@ extra_network_args = [
 ]
 ```
 
+### Nested podman
+
+The image ships `podman` and `podman-compose`, so assistants can run containers
+of their own. Pass `/dev/fuse` from the host with `--nested-podman`:
+
+```bash
+ai-container --nested-podman -- podman run --rm alpine true
+```
+
+Nested rootless podman needs a user namespace the kernel allows, the host's
+`/dev/fuse` for `fuse-overlayfs` (the flag fails early if it is missing), and a
+writable runtime dir, which the image provides via `XDG_RUNTIME_DIR`. Without
+FUSE it still works with `podman --storage-driver=vfs`, but slower and with
+full layer copies; images and containers live inside the container unless you
+bind-mount `~/.local/share/containers`.
+
 ### Shell
 
 `ai-container shell` (or `--shell`) opens a shell. If a container started
