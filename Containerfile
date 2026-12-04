@@ -83,6 +83,11 @@ RUN cd "$(mktemp -d)" \
 # SUSE bedrock toolkit, pinned to the version the QE SLE guide verified.
 RUN curl -fsSL https://raw.githubusercontent.com/SUSE/bedrock-toolkit/main/install.sh | VERSION=v1.3.0 INSTALL_DIR=/usr/local/bin sh -s -- bedrock \
     && bedrock --version
+# 1Password CLI (op): no Tumbleweed package, so use 1Password's signed RPM repo.
+RUN rpm --import https://downloads.1password.com/linux/keys/1password.asc \
+    && zypper -n ar --gpgcheck --refresh "https://downloads.1password.com/linux/rpm/stable/$(uname -m)" 1password \
+    && zypper -n install --allow-downgrade --allow-arch-change --allow-vendor-change 1password-cli \
+    && op --version
 # open-terminal (Open WebUI's remote machine API) in its own venv; the system
 # Python stays clean, and the desktop/browser tabs use the packages from layer 1.
 RUN uv venv --python 3.13 /opt/open-terminal \

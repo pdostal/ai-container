@@ -938,7 +938,7 @@ client config at `host.container.internal:<port>`.
   disabled by default in the OpenCode config)
 - **Open Terminal**: open-terminal server with XFCE over TigerVNC, Chromium
   tabs, and the assistants below as ACP agents
-- **Security**: gpg2, openssh-clients, gitleaks, SkillSpector
+- **Security**: gpg2, openssh-clients, gitleaks, 1Password CLI (`op`), SkillSpector
 - **Utilities**: bat, less, cnf, command-not-found
 - **OBS/OSC**: osc, obs-service-*, osc-plugin-qam, spec-cleaner, rpmcrab,
   rpmdevtools, geectl (+ bash/zsh completions), rpmlint via
