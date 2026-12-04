@@ -110,7 +110,7 @@ RUN if getent group "${CODER_GID}" >/dev/null; then \
     useradd -u "${CODER_UID}" -g "${group_name}" -m -d /home/coder coder
 RUN usermod -s /usr/bin/zsh coder
 # Nested rootless podman wants a writable runtime dir; host uid maps to CODER_UID.
-RUN mkdir -p "/run/user/${CODER_UID}" && chown coder:coder "/run/user/${CODER_UID}" \
+RUN mkdir -p "/run/user/${CODER_UID}" && chown coder:"$(id -gn coder)" "/run/user/${CODER_UID}" \
     && chmod 700 "/run/user/${CODER_UID}"
 ENV XDG_RUNTIME_DIR=/run/user/${CODER_UID}
 # open-terminal's privileged paths (multi-user workspaces, package installs).
