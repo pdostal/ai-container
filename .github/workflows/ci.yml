@@ -134,10 +134,11 @@ jobs:
 
       - name: Verify both platforms are published
         run: |
-          manifests=$(docker buildx imagetools inspect ghcr.io/${{ github.repository }}:latest --format '{{json .Manifest.Manifests}}')
-          for arch in amd64 arm64; do
-            grep -q "\"architecture\":\"$arch\"" <<<"$manifests" \
-              || { echo "::error::linux/$arch missing from :latest"; exit 1; }
+          platforms=$(docker buildx imagetools inspect ghcr.io/${{ github.repository }}:latest \
+            --format '{{range .Manifest.Manifests}}{{.Platform.OS}}/{{.Platform.Architecture}} {{end}}')
+          echo "published: $platforms"
+          for want in linux/amd64 linux/arm64; do
+            case " $platforms" in *" $want "*) ;; *) echo "::error::$want missing from :latest"; exit 1 ;; esac
           done
 
       # The per-arch tags were only build inputs; keep the package clean.
