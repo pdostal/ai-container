@@ -151,5 +151,5 @@ jobs:
           for tag in latest-amd64 latest-arm64; do
             gh api "/users/$owner/packages/container/$package/versions?per_page=100" \
               --jq ".[] | select(.metadata.container.tags | index(\"$tag\")) | .id" |
-              xargs -r -n1 gh api -X DELETE "/users/$owner/packages/container/$package/versions/"
+              xargs -r -I{} gh api -X DELETE "/users/$owner/packages/container/$package/versions/{}"
           done

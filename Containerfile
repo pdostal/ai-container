@@ -61,7 +61,7 @@ RUN rpm -q busybox-diffutils >/dev/null 2>&1 && zypper -n rm busybox-diffutils; 
     obs-service-tar_scm obs-service-update_changelog obs-service-verify_file \
     kubernetes-client helm kustomize opentofu bugwarden rtk openai-codex pi-coding-agent \
     pi-coding-agent-examples skillspector skillspector-mcp
-RUN zypper ar --no-gpgcheck --refresh --priority 95 http://download.suse.de/ibs/QA:/Maintenance/openSUSE_Tumbleweed/QA:Maintenance.repo && echo -en "\n\n\n" && zypper -n in ca-certificates-suse osc-plugin-qam ruprogress-mcp ruoqa-mcp || true
+RUN zypper ar --no-gpgcheck --refresh --priority 95 http://download.suse.de/ibs/QA:/Maintenance/openSUSE_Tumbleweed/QA:Maintenance.repo && echo -en "\n\n\n" && zypper -n in ca-certificates-suse osc-plugin-qam || true
 #RUN zypper ar --no-gpgcheck --refresh --priority 95 https://download.opensuse.org/repositories/home:/mgrossu/openSUSE_Tumbleweed/home:mgrossu.repo && echo -en "\n\n\n" && zypper -n in swift-lang || true
 RUN npm config set fund false \
     && npm config set allow-scripts="${NPM_ALLOW_SCRIPTS}" --location=global && npm install -g npm@latest \
@@ -93,6 +93,9 @@ RUN UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin \
         uv tool install graphifyy \
     && UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin \
         uv tool install git+https://github.com/NVIDIA/skillspector.git@v2.12.0
+# The QA MCP servers come from crates.io: the QA repo carrying them is internal-only.
+RUN cargo install --locked --root /usr/local ruprogress-mcp ruoqa-mcp \
+    && rm -rf /root/.cargo/registry /root/.cargo/git
 # Reuse an existing group when CODER_GID already exists in the base image.
 RUN if getent group "${CODER_GID}" >/dev/null; then \
       group_name="$(getent group "${CODER_GID}" | cut -d: -f1)"; \
