@@ -60,7 +60,16 @@ jobs:
   build-image:
     if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     needs: [test, gitleaks]
-    runs-on: ubuntu-latest
+    # Native runners per architecture: emulating this image under QEMU is far too slow.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 180
     permissions:
       contents: read
@@ -84,18 +93,62 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push
+      - name: Build and push (${{ matrix.arch }})
         uses: docker/build-push-action@v6
         with:
           context: .
           file: ./Containerfile
           push: true
-          tags: ghcr.io/${{ github.repository }}:latest
+          tags: ghcr.io/${{ github.repository }}:latest-${{ matrix.arch }}
           build-args: |
             CODER_UID=1000
             CODER_GID=1000
+          # The merged :latest index carries each platform's inline cache.
           cache-from: type=registry,ref=ghcr.io/${{ github.repository }}:latest
           cache-to: type=inline
           pull: true
           provenance: false
           sbom: false
+
+  merge-image:
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    needs: [build-image]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Merge per-arch images into :latest
+        run: |
+          docker buildx imagetools create \
+            -t ghcr.io/${{ github.repository }}:latest \
+            ghcr.io/${{ github.repository }}:latest-amd64 \
+            ghcr.io/${{ github.repository }}:latest-arm64
+
+      - name: Verify both platforms are published
+        run: |
+          manifests=$(docker buildx imagetools inspect ghcr.io/${{ github.repository }}:latest --format '{{json .Manifest.Manifests}}')
+          for arch in amd64 arm64; do
+            grep -q "\"architecture\":\"$arch\"" <<<"$manifests" \
+              || { echo "::error::linux/$arch missing from :latest"; exit 1; }
+          done
+
+      # The per-arch tags were only build inputs; keep the package clean.
+      - name: Delete per-arch tags
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          owner="${{ github.repository_owner }}"
+          package="${GITHUB_REPOSITORY#*/}"
+          for tag in latest-amd64 latest-arm64; do
+            gh api "/users/$owner/packages/container/$package/versions?per_page=100" \
+              --jq ".[] | select(.metadata.container.tags | index(\"$tag\")) | .id" |
+              xargs -r -n1 gh api -X DELETE "/users/$owner/packages/container/$package/versions/"
+          done

@@ -63,6 +63,8 @@ required on the host.
 
 A prebuilt image is published as `:latest` by GitHub Actions to GHCR on every
 push to `master`.
+It is a multi-arch manifest (`linux/amd64` and `linux/arm64`), so the pull picks
+the host architecture.
 It is built with the default `CODER_UID`/`CODER_GID` of `1000:1000`:
 
 ```bash

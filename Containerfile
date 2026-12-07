@@ -61,13 +61,6 @@ RUN rpm -q busybox-diffutils >/dev/null 2>&1 && zypper -n rm busybox-diffutils; 
     obs-service-tar_scm obs-service-update_changelog obs-service-verify_file \
     kubernetes-client helm kustomize opentofu bugwarden rtk openai-codex pi-coding-agent \
     pi-coding-agent-examples skillspector skillspector-mcp
-# The October 2026 TLS fixes (NSS 3.131.1 roots, compromised eMudhra CA dropped)
-# start at nodejs26 26.12.1, and Tumbleweed still ships 26.12.0, which makes
-# Plannotator warn on every pi start. Take the devel repo's 26.13.1: npm26 pins
-# nodejs26 to its exact version, so both move together. The gate catches a
-# downgrade; the ABI (libnode.so.147) is unchanged, so compiled modules still load.
-RUN zypper -n ar --no-gpgcheck --refresh --priority 90 https://download.opensuse.org/repositories/devel:/languages:/nodejs/openSUSE_Tumbleweed/ devel:languages:nodejs \
-    && zypper -n in --allow-vendor-change --from devel:languages:nodejs nodejs26 npm26
 RUN zypper ar --no-gpgcheck --refresh --priority 95 http://download.suse.de/ibs/QA:/Maintenance/openSUSE_Tumbleweed/QA:Maintenance.repo && echo -en "\n\n\n" && zypper -n in ca-certificates-suse osc-plugin-qam ruprogress-mcp ruoqa-mcp || true
 #RUN zypper ar --no-gpgcheck --refresh --priority 95 https://download.opensuse.org/repositories/home:/mgrossu/openSUSE_Tumbleweed/home:mgrossu.repo && echo -en "\n\n\n" && zypper -n in swift-lang || true
 RUN npm config set fund false \
