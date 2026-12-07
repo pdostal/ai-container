@@ -103,8 +103,9 @@ jobs:
           build-args: |
             CODER_UID=1000
             CODER_GID=1000
-          # The merged :latest index carries each platform's inline cache.
-          cache-from: type=registry,ref=ghcr.io/${{ github.repository }}:latest
+          # The per-arch tag stays after the merge: the index references it, and
+          # it carries the build cache for the next run.
+          cache-from: type=registry,ref=ghcr.io/${{ github.repository }}:latest-${{ matrix.arch }}
           cache-to: type=inline
           pull: true
           provenance: false
@@ -139,17 +140,4 @@ jobs:
           echo "published: $platforms"
           for want in linux/amd64 linux/arm64; do
             case " $platforms" in *" $want "*) ;; *) echo "::error::$want missing from :latest"; exit 1 ;; esac
-          done
-
-      # The per-arch tags were only build inputs; keep the package clean.
-      - name: Delete per-arch tags
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          owner="${{ github.repository_owner }}"
-          package="${GITHUB_REPOSITORY#*/}"
-          for tag in latest-amd64 latest-arm64; do
-            gh api "/users/$owner/packages/container/$package/versions?per_page=100" \
-              --jq ".[] | select(.metadata.container.tags | index(\"$tag\")) | .id" |
-              xargs -r -I{} gh api -X DELETE "/users/$owner/packages/container/$package/versions/{}"
           done
