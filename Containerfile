@@ -59,7 +59,8 @@ RUN rpm -q busybox-diffutils >/dev/null 2>&1 && zypper -n rm busybox-diffutils; 
     obs-service-obs_scm obs-service-obs_scm-common obs-service-post_build_checks_containers \
     obs-service-recompress obs-service-set_version obs-service-source_validator obs-service-tar \
     obs-service-tar_scm obs-service-update_changelog obs-service-verify_file \
-    kubernetes-client helm kustomize opentofu bugwarden rtk openai-codex pi-coding-agent \
+    kubernetes-client helm kustomize opentofu butane ignition combustion \
+    bugwarden rtk openai-codex pi-coding-agent \
     pi-coding-agent-examples skillspector skillspector-mcp
 RUN zypper ar --no-gpgcheck --refresh --priority 95 http://download.suse.de/ibs/QA:/Maintenance/openSUSE_Tumbleweed/QA:Maintenance.repo && echo -en "\n\n\n" && zypper -n in ca-certificates-suse osc-plugin-qam || true
 #RUN zypper ar --no-gpgcheck --refresh --priority 95 https://download.opensuse.org/repositories/home:/mgrossu/openSUSE_Tumbleweed/home:mgrossu.repo && echo -en "\n\n\n" && zypper -n in swift-lang || true
