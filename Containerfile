@@ -153,6 +153,8 @@ ENV NODE_COMPILE_CACHE=/home/coder/.cache/tmp/node-compile-cache
 # from a shell rc file either -- pi is started by podman-init, not by a shell.
 ENV POWERLINE_NERD_FONTS=1
 ENV SHELL=/usr/bin/zsh
+# Without a UTF-8 locale zsh miscounts multibyte prompt glyphs as multiple cells.
+ENV LANG=en_US.UTF-8
 # The image is the source of truth for the system-wide Claude Code install.
 ENV DISABLE_AUTOUPDATER=1
 # glycin's bwrap sandbox cannot mount devpts in this container; pixbuf loads fail without it.
