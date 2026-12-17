@@ -9,7 +9,6 @@ _CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 _RESET_MODES = (
     "\x1b[0m"
     "\x1b[?25h"
-    "\x1b[?1049l"
     "\x1b[?2004l"
     "\x1b[?1000l"
     "\x1b[?1002l"

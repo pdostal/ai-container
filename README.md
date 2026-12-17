@@ -655,8 +655,8 @@ an assistant shortcut, `--entrypoint` or `--server`.
 
 Interactive sessions inherit `TERM` and `COLORTERM` and use the host's system
 terminfo database when available. The launcher temporarily sets the terminal
-title and restores it on exit. It also clears mouse reporting, bracketed paste,
-the alternate screen and other modes that a crashed TUI could leave enabled.
+title and restores it on exit. It also clears mouse reporting, bracketed paste
+and other modes that a crashed TUI could leave enabled.
 
 Mouse reporting itself remains application-controlled.
 

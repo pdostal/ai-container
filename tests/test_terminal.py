@@ -27,6 +27,7 @@ def test_should_allocate_tty(
 def test_title_sequences_sanitize_controls_and_restore_title() -> None:
     assert terminal.preamble("safe\x1b]2;bad\x07") == "\x1b[22;0t\x1b]2;safe]2;bad\x07"
     assert terminal.epilogue().endswith("\x1b[23;0t")
+    assert "\x1b[?1049l" not in terminal.epilogue()
     for mode in (1000, 1002, 1003, 1005, 1006, 1015, 1016, 2004):
         assert f"\x1b[?{mode}l" in terminal.epilogue()
 
