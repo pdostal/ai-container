@@ -77,6 +77,15 @@ RUN cd "$(mktemp -d)" \
 # SUSE bedrock toolkit, pinned to the version the QE SLE guide verified.
 RUN curl -fsSL https://raw.githubusercontent.com/SUSE/bedrock-toolkit/main/install.sh | VERSION=v1.3.0 INSTALL_DIR=/usr/local/bin sh -s -- bedrock \
     && bedrock --version
+# Reuse an existing group when CODER_GID already exists in the base image.
+RUN if getent group "${CODER_GID}" >/dev/null; then \
+      group_name="$(getent group "${CODER_GID}" | cut -d: -f1)"; \
+    else \
+      groupadd -g "${CODER_GID}" coder; \
+      group_name=coder; \
+    fi; \
+    useradd -u "${CODER_UID}" -g "${group_name}" -m -d /home/coder coder
+RUN usermod -s /usr/bin/zsh coder
 # 1Password CLI (op): no Tumbleweed package, so use 1Password's signed RPM repo.
 RUN rpm --import https://downloads.1password.com/linux/keys/1password.asc \
     && zypper -n ar --gpgcheck --refresh "https://downloads.1password.com/linux/rpm/stable/$(uname -m)" 1password \
@@ -97,15 +106,6 @@ RUN UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin \
 # The QA MCP servers come from crates.io: the QA repo carrying them is internal-only.
 RUN cargo install --locked --root /usr/local ruprogress-mcp ruoqa-mcp \
     && rm -rf /root/.cargo/registry /root/.cargo/git
-# Reuse an existing group when CODER_GID already exists in the base image.
-RUN if getent group "${CODER_GID}" >/dev/null; then \
-      group_name="$(getent group "${CODER_GID}" | cut -d: -f1)"; \
-    else \
-      groupadd -g "${CODER_GID}" coder; \
-      group_name=coder; \
-    fi; \
-    useradd -u "${CODER_UID}" -g "${group_name}" -m -d /home/coder coder
-RUN usermod -s /usr/bin/zsh coder
 # Nested rootless podman wants a writable runtime dir; host uid maps to CODER_UID.
 RUN mkdir -p "/run/user/${CODER_UID}" && chown coder:"$(id -gn coder)" "/run/user/${CODER_UID}" \
     && chmod 700 "/run/user/${CODER_UID}"
