@@ -20,6 +20,14 @@ npx -y skills add Leonxlnx/taste-skill --skill design-taste-frontend -g -a openc
 npx -y skills add Leonxlnx/taste-skill --skill design-taste-frontend -g -a claude-code -y
 npx -y skills add Leonxlnx/taste-skill --skill design-taste-frontend -g -a pi -y
 
+step "Installing the QMD skill"
+npx -y skills add tobi/qmd --skill qmd -g -a opencode -y
+npx -y skills add tobi/qmd --skill qmd -g -a claude-code -y
+npx -y skills add tobi/qmd --skill qmd -g -a pi -y
+
+step "Downloading QMD models"
+qmd pull
+
 step "Installing Caveman"
 npx -y skills add JuliusBrussee/caveman -g --skill caveman -a opencode -y
 npx -y skills add JuliusBrussee/caveman -g --skill caveman -a claude-code -y

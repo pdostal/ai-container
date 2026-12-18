@@ -3,7 +3,7 @@ ARG CODER_UID=1000
 ARG CODER_GID=1000
 # Native install scripts npm 12 is allowed to run. Pi installs packages as the
 # coder user, so this list is applied to both root and coder below.
-ARG NPM_ALLOW_SCRIPTS=protobufjs,core-js,@opencode/cli,msgpackr-extract,node-pty,@ast-grep/cli,tree-sitter-bash,pi-memory,@anthropic-ai/claude-code
+ARG NPM_ALLOW_SCRIPTS=protobufjs,core-js,@opencode/cli,msgpackr-extract,node-pty,@ast-grep/cli,tree-sitter-bash,pi-memory,@anthropic-ai/claude-code,node-llama-cpp
 # Layer 1: the bulky desktop stack open-terminal's virtual desktop needs. Rarely
 # changes, so keep it first, and skip recommends to avoid pulling a display manager.
 RUN zypper -n ref && echo -en "\n\n\n" && zypper -n install --no-recommends \
@@ -66,8 +66,8 @@ RUN zypper ar --no-gpgcheck --refresh --priority 95 http://download.suse.de/ibs/
 #RUN zypper ar --no-gpgcheck --refresh --priority 95 https://download.opensuse.org/repositories/home:/mgrossu/openSUSE_Tumbleweed/home:mgrossu.repo && echo -en "\n\n\n" && zypper -n in swift-lang || true
 RUN npm config set fund false \
     && npm config set allow-scripts="${NPM_ALLOW_SCRIPTS}" --location=global && npm install -g npm@latest \
-    && npm install -g --prefix /usr/local --include=optional markdownlint-cli openrtk @opencode/cli pyright typescript @github/copilot @playwright/mcp @anthropic-ai/claude-code \
-    && test -x /usr/local/bin/opencode && claude --version
+    && npm install -g --prefix /usr/local --include=optional markdownlint-cli openrtk @opencode/cli pyright typescript @github/copilot @playwright/mcp @anthropic-ai/claude-code @tobilu/qmd \
+    && test -x /usr/local/bin/opencode && claude --version && qmd --version
 # AWS CLI v2 (the Tumbleweed aws-cli package is v1; SSO login happens on the host).
 RUN cd "$(mktemp -d)" \
     && curl -fsSLO "https://awscli.amazonaws.com/awscli-exe-linux-$(uname -m).zip" \

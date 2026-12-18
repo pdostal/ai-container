@@ -296,8 +296,9 @@ ai-container init
 The command creates any missing built-in assistant mount paths on the host,
 leaving every existing path untouched, then runs [`init.sh`](init.sh) inside
 the container. Its changes persist through the default mounts. Initialization
-installs the OpenQA, openSUSE packaging, frontend design, and Caveman skills
-for OpenCode, Claude Code, and pi; RTK for OpenCode and pi; Graphify for
+installs the OpenQA, openSUSE packaging, frontend design, Caveman, and QMD
+skills for OpenCode, Claude Code, and pi and downloads QMD's local search
+models; RTK for OpenCode and pi; Graphify for
 Claude Code, OpenCode, and pi; and SkillSpector's `/skillspector` command plus
 `skillspector_scan` tool for OpenCode and pi. It also enables pi's
 `quietStartup` setting (without overriding an existing value) to hide pi's
@@ -944,6 +945,7 @@ client config at `host.container.internal:<port>`.
   combustion (MicroOS first-boot dracut module)
 - **Security**: gpg2, openssh-clients, gitleaks, 1Password CLI (`op`), SkillSpector
 - **Utilities**: bat, less, cnf, command-not-found
+- **Markdown search**: QMD (`qmd`), models downloaded by `ai-container init`
 - **OBS/OSC**: osc, obs-service-*, osc-plugin-qam, spec-cleaner, rpmcrab,
   rpmdevtools, geectl (+ bash/zsh completions), rpmlint via
   rpmcrab-rpmlint-compat
