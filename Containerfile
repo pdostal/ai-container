@@ -86,6 +86,8 @@ RUN if getent group "${CODER_GID}" >/dev/null; then \
     fi; \
     useradd -u "${CODER_UID}" -g "${group_name}" -m -d /home/coder coder
 RUN usermod -s /usr/bin/zsh coder
+# Map all nested IDs via keep-id's parent ranges; build-time 100000+ is unmapped here.
+RUN printf 'coder:1:%d\ncoder:%d:%d\n' $((CODER_UID - 1)) $((CODER_UID + 1)) $((65536 - CODER_UID)) | tee /etc/subuid > /etc/subgid
 # 1Password CLI (op): no Tumbleweed package, so use 1Password's signed RPM repo.
 RUN rpm --import https://downloads.1password.com/linux/keys/1password.asc \
     && zypper -n ar --gpgcheck --refresh "https://downloads.1password.com/linux/rpm/stable/$(uname -m)" 1password \

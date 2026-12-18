@@ -629,19 +629,45 @@ extra_network_args = [
 
 ### Nested podman
 
-The image ships `podman` and `podman-compose`, so assistants can run containers
-of their own. Pass `/dev/fuse` from the host with `--nested-podman`:
+The image ships `podman` and `podman-compose`, so assistants can run rootless
+containers of their own. Pass both devices and the security options from the
+host with `--nested-podman`:
 
 ```bash
 ai-container --nested-podman -- podman run --rm alpine true
 ```
 
-Nested rootless podman needs a user namespace the kernel allows, the host's
-`/dev/fuse` for `fuse-overlayfs` (the flag fails early if it is missing), and a
-writable runtime dir, which the image provides via `XDG_RUNTIME_DIR`. Without
-FUSE it still works with `podman --storage-driver=vfs`, but slower and with
-full layer copies; images and containers live inside the container unless you
-bind-mount `~/.local/share/containers`.
+The flag fails early unless the host has `/dev/fuse` and `/dev/net/tun`, and
+passes both through with `--security-opt unmask=ALL` and
+`--security-opt seccomp=unconfined`. Nested podman also needs a user namespace
+the kernel allows and a writable runtime dir, which the image provides via
+`XDG_RUNTIME_DIR`. Without `/dev/fuse` it still works with
+`podman --storage-driver=vfs`, but slower and with full layer copies; without
+`/dev/net/tun`, use `--network=host` or `--network=none` instead of podman's
+default pasta networking.
+
+The image sets `/etc/subuid` and `/etc/subgid` to `coder:1:999` and
+`coder:1001:64536` (for `CODER_UID=1000`), covering nested container IDs
+`0..65535` inside a keep-id container's mapped range; the build-time `100000+`
+allocation is unmapped there and breaks `newuidmap`.
+
+A quadlet-managed container needs the same settings:
+
+```ini
+AddDevice=/dev/fuse
+AddDevice=/dev/net/tun
+Unmask=ALL
+PodmanArgs=--security-opt seccomp=unconfined
+```
+
+`Unmask=ALL` lets nested podman mount fresh `/proc` and `/sys` filesystems; the
+kernel rejects those when the outer container has Podman's default `/proc`
+masks or the read-only `/sys/fs/cgroup` mount. Relaxing seccomp lets inner
+containers set their own hostname; a narrower custom profile can allow just
+`sethostname` and `setdomainname` instead. Both options widen what workloads
+inside the container can reach, so use them only with trusted nested
+containers. Images and containers live inside the outer container unless
+you bind-mount `~/.local/share/containers`.
 
 ### Shell
 
