@@ -801,11 +801,11 @@ def test_assistant_mounts_are_automatic_and_read_write(
         ".copilot",
         ".config/opencode",
         ".local/share/opencode",
+        ".cache",
         ".pi/agent",
         ".pi-lens",
     ):
         assert f"{isolated_home}/{rel}:/home/coder/{rel}" in argv
-    assert not _mount_flags_targeting(argv, "/home/coder/.cache/opencode")  # missing on host
 
 
 def test_pi_transpile_cache_mounts_are_created_on_launch(
@@ -823,7 +823,7 @@ def test_pi_transpile_cache_mounts_are_created_on_launch(
     (argv,) = captured_run
     for rel in defaults.PI_CACHE_MOUNTS:
         assert (isolated_home / rel).is_dir()
-        assert f"{isolated_home}/{rel}:/home/coder/{rel}" in argv
+    assert f"{isolated_home}/.cache:/home/coder/.cache" in argv
 
 
 def test_assistant_mounts_can_be_disabled_and_config_overrides(

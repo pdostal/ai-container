@@ -229,16 +229,17 @@ The launcher automatically:
   `--ssh` forwarding, macOS only).
 - Mounts `~/.ssh/known_hosts` read-only, and read-write `~/.agents`,
   `~/.claude`, `~/.claude.json`, `~/.config/opencode`,
-  `~/.local/share/opencode`, `~/.local/state/opencode`, `~/.cache/opencode`,
-  `~/.pi/agent`, `~/.pi-lens`, `~/.context-mode` and the `$TMPDIR` caches under
-  `~/.cache/tmp` (all skippable with `--disable-mount` / `disable_mounts`).
-  The cache mount is what keeps pi's startup at a few seconds: pi loads every
-  extension through jiti, which Babel-transforms it once and caches the result
-  in `$TMPDIR`, and `$TMPDIR` lives in the container's own filesystem, which
-  `--rm` throws away. `~/.cache/tmp` is mounted whole because Node's compile
-  cache (`NODE_COMPILE_CACHE`), pi-subagents' state and pyright's
-  `pyright-<pid>-<random>` cache directory all live there too. Without it each
-  start re-transpiles everything (~57s on a slow host; ~4s with the cache warm).
+  `~/.local/share/opencode`, `~/.local/state/opencode`, `~/.cache`,
+  `~/.pi/agent`, `~/.pi-lens` and `~/.context-mode` (all skippable with
+  `--disable-mount` / `disable_mounts`). The `~/.cache` mount is what keeps pi's
+  startup at a few seconds: pi loads every extension through jiti, which
+  Babel-transforms it once and caches the result in `$TMPDIR`
+  (`~/.cache/tmp`), and `$TMPDIR` lives in the container's own filesystem,
+  which `--rm` throws away. It is mounted whole because Node's compile cache
+  (`NODE_COMPILE_CACHE`), pi-subagents' state, pyright's
+  `pyright-<pid>-<random>` cache directory and OpenCode's cache all live
+  underneath it. Without it each start re-transpiles everything (~57s on a slow
+  host; ~4s with the cache warm).
 - Sets up [Vertex AI](#vertex-ai) from three host variables.
 - Forwards the provider keys `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`,
   `GEMINI_API_KEY` and `OPENROUTER_API_KEY` by name when set on the host

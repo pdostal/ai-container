@@ -21,9 +21,9 @@ ASSISTANT_ENTRYPOINTS = {
 # module-compile cache (NODE_COMPILE_CACHE), and the caches pi-subagents and
 # pyright keep in $TMPDIR. A container filesystem is discarded on exit, so
 # without this mount every start re-transpiles every pi extension: ~57s cold
-# against ~4s once the cache survives a restart. The parent directory is mounted
-# rather than the individual entries because pyright names its cache
-# `pyright-<pid>-<random>`, which no fixed mount could follow.
+# against ~4s once the cache survives a restart. ~/.cache is mounted whole for
+# those caches (pyright names its cache `pyright-<pid>-<random>`, which no fixed
+# mount could follow) and the tools that keep state there.
 PI_CACHE_MOUNTS = (".cache/tmp",)
 ASSISTANT_DIRECTORY_MOUNTS = (
     ".agents",
@@ -33,11 +33,10 @@ ASSISTANT_DIRECTORY_MOUNTS = (
     ".config/opencode",
     ".local/share/opencode",
     ".local/state/opencode",
-    ".cache/opencode",
+    ".cache",
     ".pi/agent",
     ".pi-lens",
     ".context-mode",
-    *PI_CACHE_MOUNTS,
 )
 ASSISTANT_FILE_MOUNTS = (".claude.json",)
 ASSISTANT_MOUNTS = (*ASSISTANT_DIRECTORY_MOUNTS, *ASSISTANT_FILE_MOUNTS)

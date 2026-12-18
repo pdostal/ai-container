@@ -139,9 +139,9 @@ ENV PATH="/home/coder/.local/bin:${PATH}"
 # Everything per-start perf depends on lives under $TMPDIR: jiti (pi's extension
 # loader) keeps its transpile cache there, Node its module-compile cache, and
 # pi-subagents and pyright their state. A fresh container's filesystem is thrown
-# away on exit, so the launcher bind-mounts the whole directory from the host
-# (see PI_CACHE_MOUNTS in src/ai_container/defaults.py): otherwise pi
-# re-transpiles every extension on every start (~57s instead of ~4s).
+# away on exit, so the launcher bind-mounts ~/.cache from the host and creates
+# ~/.cache/tmp there (see PI_CACHE_MOUNTS in src/ai_container/defaults.py):
+# otherwise pi re-transpiles every extension on every start (~57s instead of ~4s).
 # NODE_COMPILE_CACHE is what makes the compile-cache half of that work -- without
 # it Node caches nothing there, and pi's ~3.8s of extension imports is V8
 # compiling ~10MB of bundles. Worth ~0.5s per start, for every Node tool in here.
